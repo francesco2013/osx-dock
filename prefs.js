@@ -2,6 +2,7 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {WINDOW_ANIMATIONS} from './lib/physics.js';
 
 export default class FloatingDockPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -24,15 +25,22 @@ export default class FloatingDockPreferences extends ExtensionPreferences {
             settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
             group.add(row);
         };
-        const choice = (group, title, subtitle, key, labels, values) => {
+        const choice = (group, title, subtitle, key, labels, values, descriptions = null) => {
             const row = new Adw.ComboRow({title, subtitle, model: Gtk.StringList.new(labels),
                 selected: values.indexOf(settings.get_string(key))});
+            const updateDescription = () => {
+                if (descriptions)
+                    row.subtitle = descriptions[row.selected] ?? subtitle;
+            };
+            updateDescription();
             const id = settings.connect(`changed::${key}`, () => {
                 row.selected = values.indexOf(settings.get_string(key));
+                updateDescription();
             });
             row.connect('notify::selected', () => {
                 if (values[row.selected] !== undefined)
                     settings.set_string(key, values[row.selected]);
+                updateDescription();
             });
             window.connect('close-request', () => {
                 settings.disconnect(id);
@@ -46,8 +54,10 @@ export default class FloatingDockPreferences extends ExtensionPreferences {
         toggle(appearance, 'Minimized window thumbnails', 'Show minimized windows beside running apps', 'minimized-thumbnails');
         choice(behavior, 'Visibility', 'Choose when the dock reserves space or slides away', 'visibility',
             ['Always show', 'Dodge active window', 'Auto-hide'], ['always', 'dodge', 'auto']);
+        const animationValues = Object.keys(WINDOW_ANIMATIONS);
         choice(behavior, 'Window animation', 'Animation when minimizing or restoring a window', 'animation',
-            ['Genie', 'Scale', 'System default'], ['genie', 'scale', 'system']);
+            animationValues.map(value => WINDOW_ANIMATIONS[value].label), animationValues,
+            animationValues.map(value => WINDOW_ANIMATIONS[value].description));
         toggle(behavior, 'All monitors', 'Show a dock on every connected display', 'all-monitors');
     }
 }

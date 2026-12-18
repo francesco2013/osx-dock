@@ -26,7 +26,8 @@ export default class FloatingDockExtension extends Extension {
             this.connections.connect(this.settings, 'changed::all-monitors', () => this.rebuild());
             this.hideDash();
             this.connections.connect(global, 'shutdown', () => this.disable(true));
-            this.effects = new WindowEffects(this.settings, (window, reverse) => this.target(window, reverse));
+            this.effects = new WindowEffects(this.settings, (window, reverse) => this.target(window, reverse),
+                (window, state) => this.model.setWindowAnimation(window, state));
         } catch (error) {
             this.disable();
             throw error;

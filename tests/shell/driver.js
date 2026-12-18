@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -20,6 +21,11 @@ function check(condition, message) {
 
 export default class Driver extends Extension {
     enable() {
+        // Shell can rebase enabled extensions while another extension is
+        // disabled. This disposable driver runs exactly once per session.
+        if (this.started)
+            return;
+        this.started = true;
         this.run().catch(error => console.error(`DOCK TEST FAIL: ${error.message}\n${error.stack}`));
     }
 
@@ -42,6 +48,125 @@ export default class Driver extends Extension {
             stream.close(null);
         }
         console.log(`DOCK TEST CAPTURE: ${name}`);
+    }
+
+    async animationFor(ext, window, mode, reverse) {
+        const actor = window.get_compositor_private();
+        let animation;
+        for (let i = 0; i < 16; i++) {
+            animation = ext.effects.active.get(actor);
+            if (animation?.mode === mode && animation.reverse === reverse)
+                break;
+            await wait(15);
+        }
+        check(animation?.mode === mode && animation.reverse === reverse,
+            `${mode} ${reverse ? 'restore' : 'minimize'} effect is active`);
+        return animation;
+    }
+
+    async mappedWindow(window) {
+        Main.activateWindow(window);
+        for (let i = 0; i < 20 && (!window.get_compositor_private()?.mapped ||
+            global.display.focus_window !== window); i++)
+            await wait(50);
+        check(window.get_compositor_private()?.mapped && global.display.focus_window === window,
+            'window is mapped and focused before the next animation');
+    }
+
+    async testAnimationModes(ext, dock, window) {
+        const actor = window.get_compositor_private();
+        const key = `window:${window.get_stable_sequence()}`;
+        const modes = ['scale', 'suck', 'ripple', 'fold', 'spring-zoom'];
+        for (const mode of modes) {
+            await this.mappedWindow(window);
+            ext.settings.set_string('animation', mode);
+            window.minimize();
+            const minimize = await this.animationFor(ext, window, mode, false);
+            const duration = minimize.timeline.get_duration();
+            await wait(Math.round(duration * 0.42));
+            check(!dock.entries.has(key), `${mode} keeps the dock layout stable during minimize`);
+            await this.capture(`animation-${mode}`, dock);
+            await wait(duration + 100);
+            check(window.minimized && ext.effects.active.size === 0, `${mode} minimize completes`);
+            check(!minimize.effect || !actor.get_effects().includes(minimize.effect), `${mode} minimize releases its mesh`);
+            const thumbnail = dock.entries.get(key);
+            check(!!thumbnail?.destination, `${mode} creates a measured thumbnail after minimize`);
+            window.unminimize();
+            const restore = await this.animationFor(ext, window, mode, true);
+            check(restore.destination === thumbnail.destination, `${mode} restores from the thumbnail bounds`);
+            await wait(duration + 150);
+            check(!window.minimized && ext.effects.active.size === 0, `${mode} restore completes`);
+            check(actor.scale_x === 1 && actor.scale_y === 1 && actor.opacity === 255 &&
+                (!restore.effect || !actor.get_effects().includes(restore.effect)), `${mode} restores actor geometry and releases its mesh`);
+        }
+
+        ext.settings.set_string('animation', 'genie');
+        await this.mappedWindow(window);
+        window.minimize();
+        await this.animationFor(ext, window, 'genie', false);
+        await wait(85);
+        window.unminimize();
+        const reversal = await this.animationFor(ext, window, 'genie', true);
+        check(reversal.from > 0 && reversal.from < 1, 'rapid reversal resumes the intermediate Genie phase');
+        await wait(65);
+        window.minimize();
+        await this.animationFor(ext, window, 'genie', false);
+        await wait(520);
+        check(window.minimized && !ext.effects.active.size, 'rapid minimize/restore/minimize settles without stuck effects');
+        window.unminimize();
+        await wait(550);
+        check(!window.minimized && !ext.effects.active.size && actor.opacity === 255, 'interrupted window can be restored normally');
+
+        ext.settings.set_string('animation', 'system');
+        await this.mappedWindow(window);
+        window.minimize();
+        await wait(350);
+        check(window.minimized && !ext.effects.active.size, 'System default delegates minimize to GNOME');
+        window.unminimize();
+        await wait(350);
+        check(!window.minimized && !ext.effects.active.size, 'System default delegates restore to GNOME');
+
+        const interfaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const animationsEnabled = interfaceSettings.get_boolean('enable-animations');
+        try {
+            interfaceSettings.set_boolean('enable-animations', false);
+            await wait(300);
+            check(!St.Settings.get().enable_animations, 'Shell observes the reduced-motion preference');
+            ext.settings.set_string('animation', 'genie');
+            await this.mappedWindow(window);
+            window.minimize();
+            await wait(350);
+            check(window.minimized && !ext.effects.active.size, 'reduced motion bypasses custom minimize');
+            window.unminimize();
+            await wait(350);
+            check(!window.minimized && !ext.effects.active.size, 'reduced motion bypasses custom restore');
+        } finally {
+            interfaceSettings.set_boolean('enable-animations', animationsEnabled);
+            await wait(300);
+        }
+
+        ext.settings.set_string('animation', 'ripple');
+        const previousMonitor = window.get_monitor();
+        const secondary = ext.docks.find(candidate => candidate.monitor.index !== previousMonitor);
+        window.move_to_monitor(secondary.monitor.index);
+        await wait(450);
+        await this.mappedWindow(window);
+        check(window.get_monitor() === secondary.monitor.index, 'window moved to secondary virtual monitor');
+        window.minimize();
+        const secondaryEffect = await this.animationFor(ext, window, 'ripple', false);
+        const targetX = secondaryEffect.rect.x + secondaryEffect.target.x;
+        const targetY = secondaryEffect.rect.y + secondaryEffect.target.y;
+        check(targetX >= secondary.monitor.x && targetX < secondary.monitor.x + secondary.monitor.width &&
+            targetY >= secondary.monitor.y && targetY < secondary.monitor.y + secondary.monitor.height,
+            'animation targets the dock on the window’s own monitor');
+        await wait(520);
+        window.unminimize();
+        await this.animationFor(ext, window, 'ripple', true);
+        await wait(550);
+        check(!window.minimized && !ext.effects.active.size, 'secondary-monitor animation completes');
+        window.move_to_monitor(previousMonitor);
+        await wait(450);
+        ext.settings.set_string('animation', 'scale');
     }
 
     async testTrash(dock, tap, move, click, escape) {
@@ -274,7 +399,7 @@ export default class Driver extends Extension {
         for (let i = 0; i < 10 && !ext.effects.active.size; i++)
             await wait(25);
         check(ext.effects.active.size === 1, 'Genie minimize effect is active');
-        await wait(100);
+        await wait(160);
         await this.capture('05b-genie-in-motion', dock);
         await wait(500);
         check(windows[0].minimized && ext.effects.active.size === 0, 'Genie minimize completes');
@@ -289,22 +414,7 @@ export default class Driver extends Extension {
         await wait(500);
         check(!windows[0].minimized && ext.effects.active.size === 0, 'Genie restore completes');
         await move(dock.monitor.x + 10, dock.monitor.y + 100);
-        Main.activateWindow(windows[0]);
-        await wait(600);
-        ext.settings.set_string('animation', 'scale');
-        for (let i = 0; i < 20 && (!windows[0].get_compositor_private()?.mapped ||
-            global.display.focus_window !== windows[0]); i++)
-            await wait(50);
-        check(windows[0].get_compositor_private()?.mapped && global.display.focus_window === windows[0],
-            'restored window is mapped and focused before the next animation');
-        windows[0].minimize();
-        for (let i = 0; i < 10 && !ext.effects.active.size; i++)
-            await wait(20);
-        check(ext.effects.active.size === 1, 'Scale minimize effect is active');
-        await wait(350);
-        windows[0].unminimize();
-        await wait(450);
-        check(!windows[0].minimized && ext.effects.active.size === 0, 'Scale restore completes');
+        await this.testAnimationModes(ext, dock, windows[0]);
         await move(dock.monitor.x + 10, dock.monitor.y + 100);
         ext.settings.set_string('visibility', 'dodge');
         Main.activateWindow(windows[0]);
@@ -351,7 +461,13 @@ export default class Driver extends Extension {
         check(!lastWindow.minimized && global.display.focus_window === lastWindow,
             'clicking single-window app restores and focuses it');
         await this.capture('08-single-window', dock);
+        ext.settings.set_string('animation', 'fold');
+        lastWindow.minimize();
+        await this.animationFor(ext, lastWindow, 'fold', false);
         lastWindow.delete(global.get_current_time());
+        await wait(550);
+        check(ext.model.appWindows(app).length === 0 && !ext.effects.active.size,
+            'window destruction during animation releases the active effect');
         check(Main.extensionManager.openExtensionPrefs(ID, '', {}), 'preferences launch requested');
         let prefsWindow = null;
         for (let i = 0; i < 20 && !prefsWindow; i++) {
@@ -380,9 +496,50 @@ export default class Driver extends Extension {
         click(false);
         await wait(350);
         check(ext.settings.get_int('icon-size') === priorSize, 'clicking Preferences minus restores the size');
+        // Select the animation through the actual Adwaita ComboRow.
+        await move(prefsRect.x + prefsRect.width - 76, prefsRect.y + 475);
+        click(true);
+        await wait(60);
+        click(false);
+        await wait(300);
+        await this.capture('animation-preferences-choices', prefsDock);
+        // The upward-opening popover places Spring Zoom 81 pixels above
+        // the combo button in the fixed-size preferences layout.
+        await move(prefsRect.x + prefsRect.width - 96, prefsRect.y + 394);
+        click(true);
+        await wait(60);
+        click(false);
+        await wait(300);
+        check(ext.settings.get_string('animation') === 'spring-zoom', 'Preferences selects the new Spring Zoom mode');
         prefsWindow.delete(global.get_current_time());
         await wait(500);
         await this.testTrash(dock, tap, move, click, escape);
+        // The driver is loaded before Floating Dock, so it remains active
+        // while the compositor disables and re-enables Floating Dock.
+        app.activate();
+        let lifecycleWindow;
+        for (let i = 0; i < 20 && !lifecycleWindow; i++) {
+            await wait(150);
+            lifecycleWindow = ext.model.appWindows(app)[0];
+        }
+        check(!!lifecycleWindow, 'test window opened for disable during animation');
+        await this.mappedWindow(lifecycleWindow);
+        ext.settings.set_string('animation', 'genie');
+        lifecycleWindow.minimize();
+        const activeEffect = await this.animationFor(ext, lifecycleWindow, 'genie', false);
+        const effects = ext.effects;
+        Main.extensionManager.disableExtension(ID);
+        await wait(500);
+        check(!effects.active.size && !effects.blocked.length &&
+            !activeEffect.actor.get_effects().includes(activeEffect.effect), 'disable completes the active animation and restores native handlers');
+        lifecycleWindow.unminimize();
+        await wait(450);
+        check(!lifecycleWindow.minimized && activeEffect.actor.opacity === 255 &&
+            activeEffect.actor.scale_x === 1 && activeEffect.actor.scale_y === 1,
+            'window restores through native Shell after extension disable');
+        Main.extensionManager.enableExtension(ID);
+        await wait(600);
+        check(!!ext.effects && ext.effects.blocked.length === 2, 'extension re-enables after interrupted animation');
         console.log('DOCK TEST COMPLETE');
     }
 

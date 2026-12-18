@@ -5,7 +5,20 @@
     <key name="magnification" type="d"><default>1.65</default><range min="1.0" max="2.5"/><summary>Peak magnification</summary></key>
     <key name="spread" type="i"><default>150</default><range min="48" max="400"/><summary>Magnification radius in logical pixels</summary></key>
     <key name="visibility" type="s"><choices><choice value="always"/><choice value="dodge"/><choice value="auto"/></choices><default>'dodge'</default><summary>Dock visibility</summary></key>
-    <key name="animation" type="s"><choices><choice value="genie"/><choice value="scale"/><choice value="system"/></choices><default>'genie'</default><summary>Minimize animation</summary></key>
+    <key name="animation" type="s">
+      <choices>
+        <choice value="genie"/>
+        <choice value="scale"/>
+        <choice value="suck"/>
+        <choice value="ripple"/>
+        <choice value="fold"/>
+        <choice value="spring-zoom"/>
+        <choice value="system"/>
+      </choices>
+      <default>'genie'</default>
+      <summary>Minimize and restore animation</summary>
+      <description>The window transition between the desktop and its dock icon or minimized thumbnail.</description>
+    </key>
     <key name="all-monitors" type="b"><default>false</default><summary>Show on all monitors</summary></key>
     <key name="minimized-thumbnails" type="b"><default>true</default><summary>Show minimized windows separately</summary></key>
   </schema>

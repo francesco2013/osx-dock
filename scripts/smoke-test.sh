@@ -26,7 +26,7 @@ Icon=applications-system
 Terminal=false
 StartupNotify=true
 DESKTOP
-gsettings set org.gnome.shell enabled-extensions "['floating-dock@francesco2013.github.io', 'floating-dock-test@local.invalid']"
+gsettings set org.gnome.shell enabled-extensions "['floating-dock-test@local.invalid', 'floating-dock@francesco2013.github.io']"
 gsettings set org.gnome.shell favorite-apps "['org.example.FloatingDockTest.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Nautilus.desktop']"
 gsettings set org.gnome.shell disable-user-extensions false
 gsettings set org.gnome.mutter experimental-features '[]'
@@ -54,13 +54,13 @@ cleanup() {
     wait "$pid" 2>/dev/null || true
 }
 trap cleanup EXIT
-for i in $(seq 1 60); do
+for i in $(seq 1 90); do
     if grep -q "DOCK TEST COMPLETE\|DOCK TEST FAIL" "$log"; then break; fi
     if ! kill -0 "$pid" 2>/dev/null; then break; fi
     sleep 1
 done
 grep "DOCK TEST" "$log" || true
-if ! grep -q "DOCK TEST COMPLETE" "$log"; then
+if ! grep -q "DOCK TEST COMPLETE" "$log" || grep -q "DOCK TEST FAIL" "$log"; then
     printf "Test did not complete. Inspect %s\n" "$log" >&2
     exit 1
 fi
@@ -76,13 +76,13 @@ call GetExtensionInfo floating-dock@francesco2013.github.io | tee "$DOCK_TEST_WO
 grep -q "'\''state'\'': <1.0>" "$DOCK_TEST_WORK/extension-info"
 call DisableExtension floating-dock@francesco2013.github.io
 sleep 1
-if grep -E "JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL|Extension floating-dock@francesco2013.github.io:" "$log"; then
+if grep -E "DOCK TEST FAIL|JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL|Extension floating-dock@francesco2013.github.io:" "$log"; then
     printf "Shell logged JavaScript errors.\n" >&2
     exit 1
 fi
 printf "Wayland test and lifecycle checks passed.\n"
 ' > "$work/runner.log" 2>&1 || { grep -E 'DOCK TEST|JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL|Extension floating-dock@francesco2013.github.io:' "$work/shell.log" | head -80 || true; tail -10 "$work/runner.log"; exit 1; }
-if grep -E 'JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL' "$work/shell.log"; then
+if grep -E 'DOCK TEST FAIL|JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL' "$work/shell.log"; then
     printf 'Shell logged JavaScript or actor errors during shutdown.\n' >&2
     exit 1
 fi

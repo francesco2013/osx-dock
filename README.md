@@ -2,7 +2,7 @@
 
 **Version:** `1.0.0` · **License:** MIT · **Target:** GNOME Shell 50 (Wayland)
 
-A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and Genie/Scale minimize animations with your active Ubuntu/GNOME icon theme.
+A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and six minimize/restore animations with your active Ubuntu/GNOME icon theme.
 
 ## Demo
 
@@ -25,7 +25,7 @@ A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on W
 
 - **Frosted glass pill** with real background blur (`Shell.BlurEffect`) and automatic light/dark theme styling.
 - **Smooth lens magnification** using a continuous cosine bell curve and analytical critically damped springs that stay consistent across 60 Hz, 120 Hz, and higher refresh rates.
-- **Genie and Scale window animations** built on `Clutter.DeformEffect` for minimizing to and restoring from the dock, with clean fallback to system default.
+- **Six window animations** for minimizing to and restoring from the dock. Choose Genie, Scale, Suck, Liquid Ripple, Accordion Fold, Spring Zoom, or the system default.
 - **Minimized window thumbnails** shown beside running apps (with click-to-restore).
 - **Native Ubuntu/GNOME integration**: uses your active icon theme (`Shell.App.create_icon_texture()`), native app favorites, Trash (with Nautilus's native confirmation dialog for Empty Trash), and GNOME's Show Applications grid.
 - **Flexible visibility modes**: Always show (reserves screen strut), Dodge active window, or Auto-hide with bottom-edge pointer reveal. Fullscreen windows automatically hide the dock on their monitor.
@@ -97,7 +97,7 @@ gsettings --schemadir "$SCHEMA_DIR" list-recursively org.gnome.shell.extensions.
 | `spread` | Magnification radius | `150` | `48` – `400` | Distance from pointer affected by the lens (logical px) |
 | `minimized-thumbnails` | Minimized window thumbnails | `true` | `true` / `false` | Show minimized windows separately beside running apps |
 | `visibility` | Visibility | `'dodge'` | `'always'`, `'dodge'`, `'auto'` | Always reserve space, dodge active window, or auto-hide |
-| `animation` | Window animation | `'genie'` | `'genie'`, `'scale'`, `'system'` | Minimize/restore effect |
+| `animation` | Window animation | `'genie'` | `'genie'`, `'scale'`, `'suck'`, `'ripple'`, `'fold'`, `'spring-zoom'`, `'system'` | Minimize/restore effect |
 | `all-monitors` | All monitors | `false` | `true` / `false` | Show the dock on every connected display |
 
 Example — set icon size to `54` and visibility to `always`:
@@ -169,7 +169,7 @@ The uninstaller disables Floating Dock, re-enables Ubuntu Dock if the installer 
 | `lib/apps.js` | Application system, favorites, window signals, launch state, native activation and Trash |
 | `lib/dock.js` | Screen-local actor tree, frame-clock rendering, hover, drag, launch bounce, tooltip, and strut |
 | `lib/physics.js` | Pure cosine bell, analytical critically damped spring, dock geometry, bounce and mesh coordinates |
-| `lib/windowEffects.js` | Clutter mesh deformation (Genie) and Scale animation, Shell completion protocol and handler restoration |
+| `lib/windowEffects.js` | Frame-clock mesh deformation and zoom animations, Shell completion protocol and handler restoration |
 | `lib/intellihide.js` | Active-window overlap, fullscreen checks, pointer edge reveal and Wayland barriers |
 | `lib/menu.js` | Shell popup menu and multi-window preview with Clutter clones |
 | `lib/lifetime.js` | Explicit signal ownership and cleanup |
@@ -182,7 +182,7 @@ The uninstaller disables Floating Dock, re-enables Ubuntu Dock if the installer 
 
 ### Minimize and Restore
 
-GNOME Shell 50 binds its native minimize and unminimize callbacks during startup. While enabled, Floating Dock records and blocks those two handlers, connects its own callbacks, and restores the original handler IDs on disable. Unsupported window types, overview states, monitor-sized windows, and missing destinations fall back to Shell's native behavior. Genie uses a tiled `Clutter.DeformEffect` whose upper and lower edges contract at staggered intervals into the target icon's rectangle; Scale uses independent horizontal and vertical transforms to the same destination. Minimizing targets the app icon; restoring starts from the minimized thumbnail when available, falling back to the app icon.
+GNOME Shell 50 binds its native minimize and unminimize callbacks during startup. While enabled, Floating Dock records and blocks those two handlers, connects its own callbacks, and restores the original handler IDs on disable. Unsupported window types, overview states, monitor-sized windows, missing destinations, and reduced motion fall back to Shell's native behavior. Genie, Suck, Liquid Ripple, and Accordion Fold use a lightweight tiled `Clutter.DeformEffect`. Scale and Spring Zoom use actor transforms with independent horizontal and vertical scaling. All six modes use the compositor's frame clock and follow the live bounds of the app icon or minimized thumbnail. Minimizing targets the app icon, and restoring starts from the minimized thumbnail when available, falling back to the app icon.
 
 ## Testing & Development
 
@@ -196,7 +196,7 @@ for script in install.sh uninstall.sh scripts/smoke-test.sh; do bash -n "$script
 ```
 
 - **Unit tests (`npm test`):** Uses the built-in Node test runner with zero external dependencies.
-- **Headless compositor smoke test (`./scripts/smoke-test.sh`):** Spins up isolated temporary XDG directories, a private D-Bus session, a synthetic two-window GTK4 app, and two virtual displays (`1280x800@60Hz` and `1024x768@120Hz`) without touching host Shell settings. It runs 70 interaction assertions (layout, hover magnification, drag reorder/unpin, menus, Trash D-Bus confirmation, Show Applications, Genie/Scale animations, dodge/auto-hide/fullscreen, preferences, and disable/re-enable lifecycle) and saves rendered PNG screenshots to the printed temporary directory.
+- **Headless compositor smoke test (`./scripts/smoke-test.sh`):** Spins up isolated temporary XDG directories, a private D-Bus session, a synthetic two-window GTK4 app, and two virtual displays (`1280x800@60Hz` and `1024x768@120Hz`) without touching host Shell settings. It exercises layout, hover magnification, drag reorder and unpin, menus, Trash D-Bus confirmation, Show Applications, every animation mode, rapid reversal, reduced motion, secondary-monitor animation targeting, window destruction, dodge/auto-hide/fullscreen, preferences, and the disable/re-enable lifecycle. Rendered PNG screenshots are saved to the printed temporary directory.
 
 ### Nested Wayland Development
 

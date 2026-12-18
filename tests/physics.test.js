@@ -1,6 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {magnify, dockGeometry, spring, bounce, genieVertex, intersects} from '../lib/physics.js';
+import {
+    magnify, dockGeometry, spring, bounce, intersects, WINDOW_ANIMATIONS,
+    MESH_ROWS, MESH_STRIDE, prepareMeshFrame, deformMeshVertex, smootherstep,
+    criticalStep, windowPhase, windowOpacity, windowTransform,
+} from '../lib/physics.js';
 
 const near = (a, b, epsilon = 1e-8) => assert.ok(Math.abs(a - b) < epsilon, `${a} != ${b}`);
 
@@ -56,16 +60,182 @@ test('bounce rests at cycle boundaries, damps, and settles to zero', () => {
     near(bounce(0.36, 20, 0), 0);
 });
 
-test('genie vertices start unchanged and end inside exact icon rectangle', () => {
-    const target = {x: 220, y: 680, width: 48, height: 60};
-    for (const [x, y] of [[0, 0], [800, 0], [0, 600], [800, 600], [400, 300]]) {
-        assert.deepEqual(genieVertex(x, y, 800, 600, target, 0), {x, y});
-        const p = genieVertex(x, y, 800, 600, target, 1);
-        near(p.x, target.x + x / 800 * target.width);
-        near(p.y, target.y + y / 600 * target.height);
+const meshModes = Object.keys(WINDOW_ANIMATIONS).filter(mode => WINDOW_ANIMATIONS[mode].mesh);
+const meshBuffer = () => new Float64Array((MESH_ROWS + 1) * MESH_STRIDE);
+const source = {width: 800, height: 600};
+const destination = {x: 220, y: 680, width: 48, height: 60};
+
+for (const mode of meshModes) {
+    test(`${mode} starts and ends at the exact source and target rectangle`, () => {
+        const mesh = meshBuffer();
+        const {width, height} = source;
+        for (const phase of [0, 1]) {
+            prepareMeshFrame(mode, phase, width, height, destination, mesh);
+            for (let row = 0; row <= MESH_ROWS; row++) {
+                for (const u of [0, 0.25, 0.5, 0.75, 1]) {
+                    const v = row / MESH_ROWS;
+                    const vertex = {x: width * u, y: height * v};
+                    assert.equal(deformMeshVertex(mesh, MESH_ROWS, width, height, vertex), undefined);
+                    near(vertex.x, phase ? destination.x + u * destination.width : width * u);
+                    near(vertex.y, phase ? destination.y + v * destination.height : height * v);
+                }
+            }
+        }
+    });
+
+    test(`${mode} preserves row and vertex order for varied monitors and window sizes`, () => {
+        const mesh = meshBuffer();
+        const scenes = [
+            {width: 800, height: 600, target: destination},
+            {width: 2400, height: 700, target: {x: -1200, y: 760, width: 56, height: 42}},
+            {width: 350, height: 1400, target: {x: 1200, y: -900, width: 72, height: 72}},
+            {width: 48, height: 32, target: {x: 40, y: 22, width: 72, height: 72}},
+        ];
+        for (const {width, height, target} of scenes) {
+            for (let frame = 0; frame <= 120; frame++) {
+                const phase = frame / 120;
+                prepareMeshFrame(mode, phase, width, height, target, mesh);
+                let lastY = -Infinity;
+                for (let row = 0; row <= MESH_ROWS; row++) {
+                    let lastX = -Infinity;
+                    for (let column = 0; column <= 12; column++) {
+                        const vertex = {x: width * column / 12, y: height * row / MESH_ROWS};
+                        deformMeshVertex(mesh, MESH_ROWS, width, height, vertex);
+                        assert.ok(Number.isFinite(vertex.x) && Number.isFinite(vertex.y));
+                        assert.ok(vertex.x > lastX, `${mode} crossed columns at ${phase}`);
+                        assert.ok(vertex.y > lastY, `${mode} crossed rows at ${phase}`);
+                        lastX = vertex.x;
+                        if (column === 12)
+                            lastY = vertex.y;
+                    }
+                }
+            }
+        }
+    });
+
+    test(`${mode} mesh is proportional at higher display scale`, () => {
+        const logical = meshBuffer();
+        const doubled = meshBuffer();
+        const target = {x: destination.x * 2, y: destination.y * 2,
+            width: destination.width * 2, height: destination.height * 2};
+        prepareMeshFrame(mode, 0.47, source.width, source.height, destination, logical);
+        prepareMeshFrame(mode, 0.47, source.width * 2, source.height * 2, target, doubled);
+        for (let i = 0; i < logical.length; i++)
+            near(doubled[i], logical[i] * (i % MESH_STRIDE === 3 ? 1 : 2));
+    });
+}
+
+test('Genie pinches the dock-facing edge before gliding and narrows along an S-curve', () => {
+    const mesh = meshBuffer();
+    prepareMeshFrame('genie', 0.35, source.width, source.height, destination, mesh);
+    const first = mesh[1];
+    const last = mesh[MESH_ROWS * MESH_STRIDE + 1];
+    assert.ok(first > last && last < source.width);
+    assert.ok(mesh[2] < destination.y * 0.3, 'glide lags the initial pinch');
+    const endSlope = Math.abs(mesh[1] - mesh[MESH_STRIDE + 1]);
+    const middleSlope = Math.abs(mesh[20 * MESH_STRIDE + 1] - mesh[21 * MESH_STRIDE + 1]);
+    assert.ok(middleSlope > endSlope * 5, 'the funnel is tangent at the edge and curves through its middle');
+    prepareMeshFrame('genie', 0.35, source.width, source.height, {...destination, y: -400}, mesh);
+    assert.ok(mesh[1] < mesh[MESH_ROWS * MESH_STRIDE + 1], 'upper edge leads an upward target');
+});
+
+test('the four mesh modes produce distinct intermediate deformations', () => {
+    const frames = meshModes.map(mode => {
+        const mesh = meshBuffer();
+        prepareMeshFrame(mode, 0.5, source.width, source.height, destination, mesh);
+        return mesh;
+    });
+    for (let a = 0; a < frames.length; a++) {
+        for (let b = a + 1; b < frames.length; b++)
+            assert.notDeepEqual(frames[a], frames[b]);
     }
-    const middle = genieVertex(0, 300, 800, 600, target, 0.5);
-    assert.ok(Number.isFinite(middle.x) && Number.isFinite(middle.y));
+});
+
+test('Scale ends at exact icon bounds, tracks its center, and restores symmetrically', () => {
+    const out = {};
+    const {width, height} = source;
+    for (let i = 0; i <= 120; i++) {
+        const p = i / 120;
+        windowTransform('scale', p, width, height, destination, out);
+        const cx = out.x + width * out.scaleX / 2;
+        const cy = out.y + height * out.scaleY / 2;
+        const t = smootherstep(p);
+        near(cx, width / 2 + (destination.x + destination.width / 2 - width / 2) * t);
+        near(cy, height / 2 + (destination.y + destination.height / 2 - height / 2) * t);
+        near(windowPhase('scale', 0, 1, p), windowPhase('scale', 1, 0, 1 - p));
+        assert.ok(out.scaleX > 0 && out.scaleY > 0);
+    }
+    near(out.x, destination.x);
+    near(out.y, destination.y);
+    near(out.scaleX * width, destination.width);
+    near(out.scaleY * height, destination.height);
+    assert.equal(out.opacity, 0);
+    windowTransform('scale', 0, width, height, destination, out);
+    assert.deepEqual(out, {x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 255});
+});
+
+test('opacity stays solid until the final taper and is monotonic', () => {
+    let previous = 255;
+    for (let i = 0; i <= 100; i++) {
+        const p = i / 100;
+        const opacity = windowOpacity(p);
+        if (p <= 0.86)
+            assert.equal(opacity, 255);
+        assert.ok(opacity <= previous && opacity >= 0);
+        previous = opacity;
+    }
+    assert.equal(previous, 0);
+    assert.equal(windowOpacity(-0.02), 255);
+});
+
+test('critical spring has exact endpoints, no undershoot, and a smooth terminal slope', () => {
+    let previous = 0;
+    for (let frame = 0; frame <= 240; frame++) {
+        const value = criticalStep(frame / 240);
+        assert.ok(value >= previous - 1e-10 && value <= 1 + 1e-10);
+        previous = value;
+    }
+    near(criticalStep(0), 0);
+    near(criticalStep(1), 1);
+    assert.ok(1 - criticalStep(0.999) < 1e-7);
+    assert.ok(criticalStep(0.001) < 4e-5);
+});
+
+test('Spring Zoom has a small centered restore overshoot and settles exactly', () => {
+    const out = {};
+    const {width, height} = source;
+    let maxScale = 1;
+    for (let frame = 0; frame <= 120; frame++) {
+        const p = windowPhase('spring-zoom', 1, 0, frame / 120);
+        windowTransform('spring-zoom', p, width, height, destination, out);
+        maxScale = Math.max(maxScale, out.scaleX);
+        if (p < 0) {
+            near(out.x + out.scaleX * width / 2, width / 2);
+            near(out.y + out.scaleY * height / 2, height / 2);
+        }
+    }
+    assert.ok(maxScale > 1.005 && maxScale < 1.025);
+    assert.deepEqual(out, {x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 255});
+    windowTransform('spring-zoom', windowPhase('spring-zoom', 0, 1, 1), width, height, destination, out);
+    near(out.x, destination.x);
+    near(out.y, destination.y);
+    near(out.scaleX * width, destination.width);
+    near(out.scaleY * height, destination.height);
+});
+
+test('every custom path can resume from an interrupted phase without a jump', () => {
+    for (const [mode, config] of Object.entries(WINDOW_ANIMATIONS)) {
+        if (!config.duration)
+            continue;
+        const stopped = windowPhase(mode, 0, 1, 0.42);
+        near(windowPhase(mode, stopped, 0, 0), stopped);
+        near(windowPhase(mode, stopped, 0, 1), 0);
+        const overshoot = -0.01;
+        if (mode === 'spring-zoom') {
+            near(windowPhase(mode, overshoot, 1, 0), overshoot);
+            near(windowPhase(mode, overshoot, 1, 1), 1);
+        }
+    }
 });
 
 test('dodge overlap uses geometric intersection across monitor offsets', () => {
