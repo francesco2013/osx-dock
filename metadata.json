@@ -1,7 +1,8 @@
 {
-  "uuid": "floating-dock@local.invalid",
+  "uuid": "floating-dock@francesco2013.github.io",
   "name": "Floating Dock",
   "description": "A floating glass dock with native application icons, continuous magnification and window animations.",
+  "url": "https://github.com/francesco2013/osx-dock",
   "shell-version": [
     "50"
   ],

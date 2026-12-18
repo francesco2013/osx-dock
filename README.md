@@ -49,9 +49,9 @@ cd osx-dock
 ./install.sh --enable
 ```
 
-The installer copies the extension to `${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/floating-dock@local.invalid`, compiles its GSettings schema, disables Ubuntu Dock if it is active (recording that state so uninstall can restore it), and enables Floating Dock.
+The installer copies the extension to `${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/floating-dock@francesco2013.github.io`, compiles its GSettings schema, disables Ubuntu Dock if it is active (recording that state so uninstall can restore it), and enables Floating Dock.
 
-> **First-time install on Wayland:** GNOME Shell only discovers newly added extension directories when a session starts. If the installer reports that Floating Dock could not become active immediately, **log out and log back in once**, then run `./install.sh --enable` again (or enable it with `gnome-extensions enable floating-dock@local.invalid`).
+> **First-time install on Wayland:** GNOME Shell only discovers newly added extension directories when a session starts. If the installer reports that Floating Dock could not become active immediately, **log out and log back in once**, then run `./install.sh --enable` again (or enable it with `gnome-extensions enable floating-dock@francesco2013.github.io`).
 
 To install the files without changing which dock is enabled:
 
@@ -78,7 +78,7 @@ To install the files without changing which dock is enabled:
 Open the GTK4/Adwaita preferences window:
 
 ```sh
-gnome-extensions prefs floating-dock@local.invalid
+gnome-extensions prefs floating-dock@francesco2013.github.io
 ```
 
 ![Floating Dock GTK4/Adwaita Preferences window](docs/screenshots/preferences.png)
@@ -86,7 +86,7 @@ gnome-extensions prefs floating-dock@local.invalid
 You can also read or change any setting from the terminal using `gsettings`:
 
 ```sh
-SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/floating-dock@local.invalid/schemas"
+SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/floating-dock@francesco2013.github.io/schemas"
 gsettings --schemadir "$SCHEMA_DIR" list-recursively org.gnome.shell.extensions.floating-dock
 ```
 
@@ -103,7 +103,7 @@ gsettings --schemadir "$SCHEMA_DIR" list-recursively org.gnome.shell.extensions.
 Example — set icon size to `54` and visibility to `always`:
 
 ```sh
-SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/floating-dock@local.invalid/schemas"
+SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/floating-dock@francesco2013.github.io/schemas"
 gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock icon-size 54
 gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock visibility 'always'
 ```
@@ -117,8 +117,8 @@ The frosted glass tint, border, and shadow live in `stylesheet.css` under `.floa
 
 ```sh
 ./install.sh
-gnome-extensions disable floating-dock@local.invalid
-gnome-extensions enable floating-dock@local.invalid
+gnome-extensions disable floating-dock@francesco2013.github.io
+gnome-extensions enable floating-dock@francesco2013.github.io
 ```
 
 ### Updating to a Newer Version
@@ -135,7 +135,7 @@ Because GNOME Shell caches imported JavaScript ESM modules for the lifetime of a
 Floating Dock and Ubuntu Dock manage the same desktop area, so keep only one enabled at a time. To switch back to Ubuntu Dock temporarily:
 
 ```sh
-gnome-extensions disable floating-dock@local.invalid
+gnome-extensions disable floating-dock@francesco2013.github.io
 gnome-extensions enable ubuntu-dock@ubuntu.com
 ```
 
@@ -143,7 +143,7 @@ To switch back to Floating Dock:
 
 ```sh
 gnome-extensions disable ubuntu-dock@ubuntu.com
-gnome-extensions enable floating-dock@local.invalid
+gnome-extensions enable floating-dock@francesco2013.github.io
 ```
 
 ### Uninstalling
@@ -211,7 +211,7 @@ On GNOME 49+, nested testing uses `--devkit` (replacing the older `--nested` fla
     export GSETTINGS_BACKEND=keyfile
     mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
     ./install.sh
-    gsettings set org.gnome.shell enabled-extensions "['floating-dock@local.invalid']"
+    gsettings set org.gnome.shell enabled-extensions "['floating-dock@francesco2013.github.io']"
     gsettings set org.gnome.shell disable-user-extensions false
     dbus-run-session -- gnome-shell --devkit --wayland --wayland-display="floating-dock-dev-$$"
 )

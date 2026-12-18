@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-uuid=floating-dock@local.invalid
+uuid=floating-dock@francesco2013.github.io
 source_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 base_dir=${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions
 target=$base_dir/$uuid

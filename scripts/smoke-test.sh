@@ -26,7 +26,7 @@ Icon=applications-system
 Terminal=false
 StartupNotify=true
 DESKTOP
-gsettings set org.gnome.shell enabled-extensions "['floating-dock@local.invalid', 'floating-dock-test@local.invalid']"
+gsettings set org.gnome.shell enabled-extensions "['floating-dock@francesco2013.github.io', 'floating-dock-test@local.invalid']"
 gsettings set org.gnome.shell favorite-apps "['org.example.FloatingDockTest.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Nautilus.desktop']"
 gsettings set org.gnome.shell disable-user-extensions false
 gsettings set org.gnome.mutter experimental-features '[]'
@@ -46,7 +46,7 @@ gnome-shell --headless --wayland --no-x11 --virtual-monitor=1280x800@60 --virtua
 pid=$!
 cleanup() {
     if kill -0 "$pid" 2>/dev/null; then
-        for uuid in floating-dock-test@local.invalid floating-dock@local.invalid; do
+        for uuid in floating-dock-test@local.invalid floating-dock@francesco2013.github.io; do
             timeout 3s gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Extensions.DisableExtension "$uuid" >/dev/null 2>&1 || true
         done
         kill "$pid" 2>/dev/null || true
@@ -68,20 +68,20 @@ call() {
     gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method "org.gnome.Shell.Extensions.$1" "$2"
 }
 call DisableExtension floating-dock-test@local.invalid
-call DisableExtension floating-dock@local.invalid
+call DisableExtension floating-dock@francesco2013.github.io
 sleep 1
-call EnableExtension floating-dock@local.invalid
+call EnableExtension floating-dock@francesco2013.github.io
 sleep 2
-call GetExtensionInfo floating-dock@local.invalid | tee "$DOCK_TEST_WORK/extension-info"
+call GetExtensionInfo floating-dock@francesco2013.github.io | tee "$DOCK_TEST_WORK/extension-info"
 grep -q "'\''state'\'': <1.0>" "$DOCK_TEST_WORK/extension-info"
-call DisableExtension floating-dock@local.invalid
+call DisableExtension floating-dock@francesco2013.github.io
 sleep 1
-if grep -E "JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL|Extension floating-dock@local.invalid:" "$log"; then
+if grep -E "JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL|Extension floating-dock@francesco2013.github.io:" "$log"; then
     printf "Shell logged JavaScript errors.\n" >&2
     exit 1
 fi
 printf "Wayland test and lifecycle checks passed.\n"
-' > "$work/runner.log" 2>&1 || { grep -E 'DOCK TEST|JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL|Extension floating-dock@local.invalid:' "$work/shell.log" | head -80 || true; tail -10 "$work/runner.log"; exit 1; }
+' > "$work/runner.log" 2>&1 || { grep -E 'DOCK TEST|JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL|Extension floating-dock@francesco2013.github.io:' "$work/shell.log" | head -80 || true; tail -10 "$work/runner.log"; exit 1; }
 if grep -E 'JS ERROR|Gjs-(CRITICAL|WARNING)|Clutter-CRITICAL|St-CRITICAL' "$work/shell.log"; then
     printf 'Shell logged JavaScript or actor errors during shutdown.\n' >&2
     exit 1

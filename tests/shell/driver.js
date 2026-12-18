@@ -5,7 +5,7 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const ID = 'floating-dock@local.invalid';
+const ID = 'floating-dock@francesco2013.github.io';
 const APP = 'org.example.FloatingDockTest.desktop';
 const wait = milliseconds => new Promise(resolve =>
     GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => {
