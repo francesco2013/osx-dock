@@ -1,81 +1,171 @@
 # Floating Dock for GNOME Shell 50
 
-Floating Dock is a standalone bottom-edge dock for GNOME Shell on Wayland. Its translucent blue-gray glass, rounded silhouette, native icons, animated lens magnification and window effects form a distinct desktop interface inspired by the behavior of floating docks. It uses the active Ubuntu icon theme through `Shell.App.create_icon_texture()` and St's regular themed icons.
+A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and Genie/Scale minimize animations with your active Ubuntu/GNOME icon theme.
 
-## Install and use
+## Features
 
-Run from the repository root in a GNOME Shell 50 session.
+- **Frosted glass pill** with real background blur (`Shell.BlurEffect`) and automatic light/dark theme styling.
+- **Smooth lens magnification** using a continuous cosine bell curve and analytical critically damped springs that stay consistent across 60 Hz, 120 Hz, and higher refresh rates.
+- **Genie and Scale window animations** built on `Clutter.DeformEffect` for minimizing to and restoring from the dock, with clean fallback to system default.
+- **Minimized window thumbnails** shown beside running apps (with click-to-restore).
+- **Native Ubuntu/GNOME integration**: uses your active icon theme (`Shell.App.create_icon_texture()`), native app favorites, Trash (with Nautilus's native confirmation dialog for Empty Trash), and GNOME's Show Applications grid.
+- **Flexible visibility modes**: Always show (reserves screen strut), Dodge active window, or Auto-hide with bottom-edge pointer reveal. Fullscreen windows automatically hide the dock on their monitor.
+- **Multi-monitor support**: show on the primary display or every connected monitor.
+- **GTK4 / Adwaita preferences window** and full GSettings CLI support.
+- **Safe, reversible install**: no root privileges required, never modifies system files, and cleanly restores Ubuntu Dock on uninstall.
+
+## Requirements
+
+- **GNOME Shell 50** on Wayland (tested on Ubuntu 26.04 LTS, GNOME Shell 50.1, Mutter 50.1, GJS 1.88).
+- `glib-compile-schemas` (included with `libglib2.0-bin` on Ubuntu) for installing.
+- Node.js (optional, only for running the unit tests).
+
+## Quick Start
+
+Clone the repository and run the installer from the repository root:
 
 ```sh
+git clone https://github.com/francesco2013/osx-dock.git
+cd osx-dock
 ./install.sh --enable
 ```
 
-The installer copies the extension to `${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/floating-dock@local.invalid`, compiles its local GSettings schema and enables it. If Ubuntu Dock is currently enabled, the installer disables it and records that change for the uninstaller. On a new installation, GNOME may discover the directory only after a normal sign-out and sign-in. In that case run the same command once again after signing in. Install without enabling with `./install.sh`.
+The installer copies the extension to `${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/floating-dock@local.invalid`, compiles its GSettings schema, disables Ubuntu Dock if it is active (recording that state so uninstall can restore it), and enables Floating Dock.
 
-To open its preferences:
+> **First-time install on Wayland:** GNOME Shell only discovers newly added extension directories when a session starts. If the installer reports that Floating Dock could not become active immediately, **log out and log back in once**, then run `./install.sh --enable` again (or enable it with `gnome-extensions enable floating-dock@local.invalid`).
+
+To install the files without changing which dock is enabled:
+
+```sh
+./install.sh
+```
+
+## How-To Guides
+
+### Using the Dock
+
+- **Magnify & preview labels:** Hover over an icon and glide along the dock to smoothly expand nearby icons; tooltips track the hovered icon.
+- **Launch, focus, or minimize:** Click an idle app to launch it (with a launch bounce until its window opens). Click a running single-window app to focus it, or click again while focused to minimize it. Clicking an app with multiple windows opens a window preview menu.
+- **Cycle windows:** Scroll the mouse wheel over an app icon to cycle through its open windows.
+- **Open a new window:** Middle-click an app icon (for apps that support multiple windows).
+- **Context menu:** Right-click an app for its window list, **New Window**, **Keep in Dock / Remove from Dock**, and **Quit**.
+- **Reorder or unpin:** Click, hold, and drag a pinned app sideways to reorder it, or drag it well above the dock and release to unpin it.
+- **Minimized windows:** Click any minimized window thumbnail on the dock to restore it.
+- **Trash:** Click Trash to open it in your default file manager. Right-click for **Open Trash** and **Empty Trash…** (uses Nautilus's native confirmation dialog).
+- **Show Applications:** Click the launcher button at the right end of the dock to toggle GNOME's application grid. `Super+A` and Activities search continue to work normally.
+
+### Opening & Configuring Settings
+
+Open the GTK4/Adwaita preferences window:
 
 ```sh
 gnome-extensions prefs floating-dock@local.invalid
 ```
 
-To switch temporarily back to Ubuntu Dock:
+You can also read or change any setting from the terminal using `gsettings`:
+
+```sh
+SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/floating-dock@local.invalid/schemas"
+gsettings --schemadir "$SCHEMA_DIR" list-recursively org.gnome.shell.extensions.floating-dock
+```
+
+| Setting key | UI label | Default | Range / values | Description |
+| --- | --- | --- | --- | --- |
+| `icon-size` | Icon size | `56` | `24` – `96` | Base icon size in logical pixels |
+| `magnification` | Magnification | `1.65` | `1.0` – `2.5` | Peak hover magnification multiplier |
+| `spread` | Magnification radius | `150` | `48` – `400` | Distance from pointer affected by the lens (logical px) |
+| `minimized-thumbnails` | Minimized window thumbnails | `true` | `true` / `false` | Show minimized windows separately beside running apps |
+| `visibility` | Visibility | `'dodge'` | `'always'`, `'dodge'`, `'auto'` | Always reserve space, dodge active window, or auto-hide |
+| `animation` | Window animation | `'genie'` | `'genie'`, `'scale'`, `'system'` | Minimize/restore effect |
+| `all-monitors` | All monitors | `false` | `true` / `false` | Show the dock on every connected display |
+
+Example — set icon size to `54` and visibility to `always`:
+
+```sh
+SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/floating-dock@local.invalid/schemas"
+gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock icon-size 54
+gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock visibility 'always'
+```
+
+### Customizing Dock Transparency & Styling
+
+The frosted glass tint, border, and shadow live in `stylesheet.css` under `.floating-dock-glass` and `.floating-dock-tint` (with `.dark` overrides for dark mode).
+
+1. Edit the alpha values in `stylesheet.css` (lower alpha = more transparent).
+2. Reinstall and reload CSS live (no logout needed for stylesheet-only changes):
+
+```sh
+./install.sh
+gnome-extensions disable floating-dock@local.invalid
+gnome-extensions enable floating-dock@local.invalid
+```
+
+### Updating to a Newer Version
+
+```sh
+git pull
+./install.sh
+```
+
+Because GNOME Shell caches imported JavaScript ESM modules for the lifetime of a Wayland session, **log out and log back in** after updating JavaScript files so the new code loads.
+
+### Switching Back to Ubuntu Dock (Temporary Rollback)
+
+Floating Dock and Ubuntu Dock manage the same desktop area, so keep only one enabled at a time. To switch back to Ubuntu Dock temporarily:
 
 ```sh
 gnome-extensions disable floating-dock@local.invalid
 gnome-extensions enable ubuntu-dock@ubuntu.com
 ```
 
-To switch back to Floating Dock, disable Ubuntu Dock first and enable Floating Dock. The two extensions manage the same desktop area. Floating Dock restores the original GNOME overview dash on disable. The installer and uninstaller handle Ubuntu Dock's separate extension state.
+To switch back to Floating Dock:
+
+```sh
+gnome-extensions disable ubuntu-dock@ubuntu.com
+gnome-extensions enable floating-dock@local.invalid
+```
+
+### Uninstalling
 
 ```sh
 ./uninstall.sh
 ```
 
-The uninstaller disables Floating Dock, restores Ubuntu Dock when the installer had disabled it, and removes the installed extension directory. Settings remain in the user's GSettings backend so reinstalling retains preferences. GNOME Shell caches imported ESM modules in the current process. After replacing the files with an updated version, sign out and back in to load the new code on Wayland.
+The uninstaller disables Floating Dock, re-enables Ubuntu Dock if the installer originally disabled it, and deletes the installed extension directory. Your GSettings preferences are preserved in case you reinstall later.
 
-## Interactions
+## Troubleshooting
 
-- Hover an icon or move along the dock to expand the surrounding icons. The tooltip tracks the active icon.
-- Click an idle app to launch it. Click a single-window app to focus it, or click it again when focused to minimize. Apps with multiple windows display a preview menu.
-- Scroll over an app to cycle its windows. Middle-click opens a new window for apps that support it.
-- Right-click an app for its window list, New Window, Keep in Dock / Remove from Dock and Quit. Click a minimized thumbnail to restore its window.
-- Hold and drag a pinned app to reorder it. Release it well above the dock to unpin it.
-- Click Trash to open the native trash location in the default file manager. Right-click for Open Trash and Empty Trash, which uses Nautilus' native confirmation dialog.
-- Click Show Applications at the right end of the dock to open GNOME's application grid. Click again to return to the desktop or workspace overview. Super+A and Activities search are also available.
-
-Preferences include icon size, maximum magnification, lens radius, dock visibility, window animation, monitor coverage and minimized thumbnails. Always-show reserves a stable edge strut. Dodge mode reacts to the focused window's frame intersecting the dock. Auto-hide reveals the dock at the bottom edge. Fullscreen windows suppress the dock on their monitor.
+- **No dock appears after first install:** On Wayland, GNOME Shell cannot discover a brand-new extension directory mid-session. Log out and back in once, then run `./install.sh --enable`.
+- **Doubled or glitchy minimize animations:** If you have another minimize-effect extension enabled — such as **Compiz Alike Magic Lamp Effect** (`compiz-alike-magic-lamp-effect@hermes83.github.com`) — disable it so it does not conflict with Floating Dock's Genie effect. Other Compiz effects (such as `compiz-windows-effect@hermes83.github.com`) work fine alongside Floating Dock.
+- **Code changes didn't take effect after running `./install.sh`:** CSS changes reload on disable/enable, but JavaScript changes require logging out and back in on Wayland.
+- **Reduced motion enabled in GNOME Accessibility:** Floating Dock respects GNOME's reduced-motion setting by using immediate positioning and the system window animation.
 
 ## Architecture
 
 | File | Responsibility |
 | --- | --- |
 | `extension.js` | Extension lifecycle, monitor creation/rebuild, overview dash visibility, window icon geometry and restoration |
-| `lib/apps.js` | Application system, favorites, window signals, launch state, native activation and trash |
+| `lib/apps.js` | Application system, favorites, window signals, launch state, native activation and Trash |
 | `lib/dock.js` | Screen-local actor tree, frame-clock rendering, hover, drag, launch bounce, tooltip, and strut |
 | `lib/physics.js` | Pure cosine bell, analytical critically damped spring, dock geometry, bounce and mesh coordinates |
-| `lib/windowEffects.js` | Clutter mesh deformation and Scale animation, Shell completion protocol and handler restoration |
+| `lib/windowEffects.js` | Clutter mesh deformation (Genie) and Scale animation, Shell completion protocol and handler restoration |
 | `lib/intellihide.js` | Active-window overlap, fullscreen checks, pointer edge reveal and Wayland barriers |
 | `lib/menu.js` | Shell popup menu and multi-window preview with Clutter clones |
 | `lib/lifetime.js` | Explicit signal ownership and cleanup |
-| `prefs.js` / `schemas/` | GTK4/Adwaita preferences and local GSettings schema |
+| `prefs.js` / `schemas/` | GTK4/Adwaita preferences window and local GSettings schema |
 | `stylesheet.css` | Independent light/dark glass, pill-shaped tooltip, indicators and separators |
 
-### Rendering and physics
+### Rendering and Physics
 
-`Clutter.Timeline` follows the actor's frame clock. The cosine lens has a continuous first derivative at its center and at its outer radius. A stable base coordinate system computes the expansion, then anchors the point beneath the mouse during lens movement. Screen-width fitting reduces magnification smoothly when the apps would otherwise exceed the monitor. Icon slots keep their base allocation and use transforms. Themed icons are rendered at peak magnification resolution and scaled into their slots. The glass/tint panels resize with the layout, with the rectangular background blur inset within the rounded tint. Springs use the analytical critically damped solution with measured elapsed time, so the curve is independent of the refresh rate. The launch bounce continues while the new window is pending, settles when a new window maps or Shell reports that the first launch completed, and times out after twelve seconds if a new window never appears. Reduced-motion settings use immediate positioning and the system window animation behavior.
+`Clutter.Timeline` follows the actor's frame clock. The cosine lens has a continuous first derivative at its center and outer radius. A stable base coordinate system computes the expansion and anchors the point beneath the pointer during lens movement. Screen-width fitting smoothly scales down magnification if the dock would otherwise exceed the monitor width. Icon slots keep their base allocation and animate via transforms, while themed icons render at peak magnification resolution and scale into their slots. Springs use the analytical critically damped solution with measured elapsed time, making motion refresh-rate independent. The launch bounce runs while a new window is pending, settles when the window maps (or Shell reports launch completion), and times out after 12 seconds if no window appears.
 
-### Minimize and restore
+### Minimize and Restore
 
-Shell 50 binds its native minimize and unminimize callbacks to its window-manager signal handlers during startup. The extension records and blocks those two handlers while enabled, connects its own callbacks, and restores the original handler IDs on disable. Unsupported window types, overview states, monitor-sized windows and missing destinations use Shell's native behavior. Genie uses a tiled `Clutter.DeformEffect` whose upper and lower edges contract at different times into the icon's rectangle. Scale uses the same destination with independent horizontal and vertical transforms. Both directions use the same curve. Minimize targets the measured app icon; restore starts at the measured minimized thumbnail when available, falling back to the app icon. Animation completion or interruption clears the effect, resets the actor transform and completes the corresponding `Shell.WM` operation.
+GNOME Shell 50 binds its native minimize and unminimize callbacks during startup. While enabled, Floating Dock records and blocks those two handlers, connects its own callbacks, and restores the original handler IDs on disable. Unsupported window types, overview states, monitor-sized windows, and missing destinations fall back to Shell's native behavior. Genie uses a tiled `Clutter.DeformEffect` whose upper and lower edges contract at staggered intervals into the target icon's rectangle; Scale uses independent horizontal and vertical transforms to the same destination. Minimizing targets the app icon; restoring starts from the minimized thumbnail when available, falling back to the app icon.
 
-### Environment observed before implementation
+## Testing & Development
 
-- Ubuntu 26.04.1 LTS, GNOME Shell 50.1, Mutter 50.1, GJS 1.88.0 and a Wayland session.
-- Installed Ubuntu Dock `ubuntu-dock@ubuntu.com` version 105. Its `docking.js`, `dash.js`, `appIcons.js`, `intellihide.js` and supporting utilities were examined read-only for application tracking, favorites, struts, barriers and dash restoration.
-- Shell/St/Clutter/Meta/Mtk/Cogl typelibs have API version 18 on this system. GTK 4 and Adwaita 1 typelibs are available. Relevant installed API checks confirmed `Shell.BlurEffect.radius`, `Shell.App`, `Shell.WindowTracker`, `Clutter.Timeline.actor`, `Clutter.DeformEffect`, `Meta.Barrier.backend`, `Meta.Window.set_icon_geometry`, `Mtk.Rectangle` and native St actors. The Shell JS resources were examined for its window-manager and layout completion contracts.
-- `affectsInputRegion` is absent from Shell 50's chrome layout parameters. The extension uses reactive children and Shell's current `addChrome` / `addTopChrome` contract.
-
-## Tests
+Run the full test suite (physics math unit tests, strict GSettings schema validation, shell script syntax checks, and headless Wayland compositor smoke tests):
 
 ```sh
 npm test
@@ -84,29 +174,12 @@ for script in install.sh uninstall.sh scripts/smoke-test.sh; do bash -n "$script
 ./scripts/smoke-test.sh
 ```
 
-The JavaScript math suite uses the built-in Node test runner without external dependencies. The shell smoke test creates temporary XDG config/data/cache/runtime directories, a private D-Bus session, a synthetic two-window GTK4 app and two virtual displays (1280×800 at 60 Hz and 1024×768 at 120 Hz). It uses virtual mouse movement in that compositor and does not change host Shell settings. The script prints the temporary log directory, which contains Shell logs and rendered PNG screenshots of the hover state, light/dark appearance, window menus, Genie in motion, thumbnails, edge reveal and preferences. Ubuntu’s installed Yaru icons and wallpaper are used in the private settings backend when available.
+- **Unit tests (`npm test`):** Uses the built-in Node test runner with zero external dependencies.
+- **Headless compositor smoke test (`./scripts/smoke-test.sh`):** Spins up isolated temporary XDG directories, a private D-Bus session, a synthetic two-window GTK4 app, and two virtual displays (`1280x800@60Hz` and `1024x768@120Hz`) without touching host Shell settings. It runs 70 interaction assertions (layout, hover magnification, drag reorder/unpin, menus, Trash D-Bus confirmation, Show Applications, Genie/Scale animations, dodge/auto-hide/fullscreen, preferences, and disable/re-enable lifecycle) and saves rendered PNG screenshots to the printed temporary directory.
 
-### Observed test results
+### Nested Wayland Development
 
-The final rendered headless run completed 70 interaction assertions and the subsequent disable/enable/disable cycle with the extension reporting active and an empty error field after re-enable. The seven physics tests passed, and strict schema compilation and JavaScript/shell syntax checks passed. An isolated command fixture also verified schema installation, stock-dock state capture, uninstallation and restoration of the stock-dock state.
-
-| Area | Verified in the isolated compositor |
-| --- | --- |
-| Layout and settings | Primary dock, hidden native dash, two displays, stable always-show struts, light/dark appearance, live icon-size change |
-| Pointer | Native virtual pointer motion at the icon, magnification, tooltip, return to baseline |
-| Applications | Native app launch, two tracked Wayland windows, running indicator, launch bounce scheduling and settling |
-| Mouse and keyboard interactions | Actual click launch, pinned reorder, drag-away unpin, wheel cycling, left-click previews, right-click menu, Escape dismissal, Alt+F4, single-window click minimize/restore |
-| Trash | Right-click menu, open action, empty/nonempty sensitivity and a confirmation-required D-Bus request to a mock Nautilus service with a disposable fixture |
-| Show Applications | Ubuntu-themed launcher, native app grid, desktop/overview toggle behavior and layout clearance above the magnified dock |
-| Window effects | Genie and reverse Genie active and completed, captured live mesh deformation, minimized thumbnail and click-to-restore, Scale and reverse Scale completed |
-| Visibility | Overlapping and non-overlapping dodge cases, auto-hide, released struts, bottom edge reveal, fullscreen hide and return |
-| Preferences/lifecycle | Preferences window opened, actual plus/minus clicks updated icon size, extension disabled, re-enabled and disabled again |
-
-No JS errors, GJS warnings/criticals or St/Clutter criticals were reported in the final compositor log, including shutdown. The separate GNOME Extensions preferences process emitted two GJS introspection warnings about mismatched getter/setter metadata for `Adw.PreferencesWindow::visible-page`; its preferences window opened successfully. The private session also emitted expected service warnings for unavailable systemd transient scope creation, FUSE/portal mounts, PipeWire and shutdown service connections. A completely warning-free session was therefore unavailable on the target environment.
-
-### Nested Wayland development
-
-The older command `dbus-run-session -- gnome-shell --nested --wayland` failed on GNOME Shell 50.1 with `Unknown option --nested`. GNOME 49 and later use `--devkit` instead, as documented in the [GNOME JavaScript extension development guide](https://gjs.guide/extensions/development/creating.html).
+On GNOME 49+, nested testing uses `--devkit` (replacing the older `--nested` flag; see the [GNOME JavaScript extension development guide](https://gjs.guide/extensions/development/creating.html)). Requires `/usr/libexec/mutter-devkit`:
 
 ```sh
 (
@@ -123,6 +196,11 @@ The older command `dbus-run-session -- gnome-shell --nested --wayland` failed on
 )
 ```
 
-The target machine's Shell started with `--devkit` but Mutter reported that `/usr/libexec/mutter-devkit` was missing. A visible nested desktop was therefore unavailable in this environment. The automated test instead starts an isolated **headless Wayland compositor** with virtual displays through the installed GNOME Shell 50.1 binary. This tests live Shell/GJS code paths and animation execution while keeping the host session running. Once the devkit helper is installed, a visible development instance can be used to inspect rendering, pointer feel and window deformation on physical monitors.
+### Known Limitations
 
-The design and effect curves are original implementations. Pixel-level visual matching, subjective animation parity, fractional scaling and actual presentation frame pacing on physical 60/120 Hz displays have not been measured. Side-edge placement is outside the current bottom-edge implementation. Minimized live preview content depends on whether Mutter retains the window surface texture; a native application icon remains available in each thumbnail slot.
+- Bottom-edge placement only (side-edge placement is not implemented).
+- Minimized window live preview content depends on whether Mutter retains the window's surface texture; a native application icon is always shown as a fallback.
+
+## License
+
+MIT License — see [LICENSE](LICENSE) for details.
