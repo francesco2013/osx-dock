@@ -45,7 +45,7 @@ export default class FloatingDockExtension extends Extension {
         this.dashMinHeight = dash.min_height;
         this.dashMaxHeight = dash._maxHeight;
         dash.hide();
-        dash.set_height(1);
+        this.updateDashHeight();
         this.dashConnections = new Connections();
         this.dashConnections.connect(dash, 'notify::visible', () => {
             if (dash.visible)
@@ -64,7 +64,21 @@ export default class FloatingDockExtension extends Extension {
         const monitors = this.settings.get_boolean('all-monitors') ? Main.layoutManager.monitors :
             [Main.layoutManager.primaryMonitor].filter(Boolean);
         for (const monitor of monitors)
-            this.docks.push(new Dock(monitor, this.settings, this.model));
+            this.docks.push(new Dock(monitor, this.settings, this.model, () => this.updateDashHeight()));
+        this.updateDashHeight();
+    }
+
+    updateDashHeight() {
+        if (!this.dash)
+            return;
+        const primary = this.docks.find(dock => dock.monitor.index === Main.layoutManager.primaryIndex);
+        const height = primary?.overviewHeight ?? 1;
+        if (height !== this.dashReservedHeight) {
+            // The overview's native layout still measures its hidden dash.
+            // Reserve enough room for the visible dock's magnified icons.
+            this.dash.set_height(height);
+            this.dashReservedHeight = height;
+        }
     }
 
     target(window, reverse) {
@@ -117,6 +131,7 @@ export default class FloatingDockExtension extends Extension {
             this.dash.visible = this.dashWasVisible;
         }
         this.dash = null;
+        this.dashReservedHeight = null;
         this.settings = null;
     }
 }

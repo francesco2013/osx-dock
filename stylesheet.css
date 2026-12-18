@@ -27,6 +27,10 @@
 .floating-dock-icon:hover { background-color: rgba(161, 197, 235, 0.12); }
 .floating-dock-icon:focus { box-shadow: inset 0 0 0 2px rgba(93, 171, 235, 0.85); }
 .floating-dock-icon:active { background-color: rgba(120, 171, 219, 0.24); }
+.floating-dock-icon:checked { background-color: rgba(120, 171, 219, 0.24); }
+.floating-dock-show-apps { color: #233449; }
+.dark .floating-dock-show-apps { color: #eef4fa; }
+.floating-dock-icon:checked .floating-dock-show-apps { color: #eef4fa; }
 .floating-dock-dot {
     border-radius: 3px;
     background-color: #3c5169;

@@ -40,8 +40,8 @@ The uninstaller disables Floating Dock, restores Ubuntu Dock when the installer 
 - Scroll over an app to cycle its windows. Middle-click opens a new window for apps that support it.
 - Right-click an app for its window list, New Window, Keep in Dock / Remove from Dock and Quit. Click a minimized thumbnail to restore its window.
 - Hold and drag a pinned app to reorder it. Release it well above the dock to unpin it.
-- Click Trash to open the native trash location in the default file manager.
-- Open GNOME's application grid with Super+A, or use the Activities search to find other applications.
+- Click Trash to open the native trash location in the default file manager. Right-click for Open Trash and Empty Trash, which uses Nautilus' native confirmation dialog.
+- Click Show Applications at the right end of the dock to open GNOME's application grid. Click again to return to the desktop or workspace overview. Super+A and Activities search are also available.
 
 Preferences include icon size, maximum magnification, lens radius, dock visibility, window animation, monitor coverage and minimized thumbnails. Always-show reserves a stable edge strut. Dodge mode reacts to the focused window's frame intersecting the dock. Auto-hide reveals the dock at the bottom edge. Fullscreen windows suppress the dock on their monitor.
 
@@ -88,7 +88,7 @@ The JavaScript math suite uses the built-in Node test runner without external de
 
 ### Observed test results
 
-The final rendered headless run completed 50 interaction assertions and the subsequent disable/enable/disable cycle with the extension reporting active and an empty error field after re-enable. The seven physics tests passed, and strict schema compilation and JavaScript/shell syntax checks passed. An isolated command fixture also verified schema installation, stock-dock state capture, uninstallation and restoration of the stock-dock state.
+The final rendered headless run completed 70 interaction assertions and the subsequent disable/enable/disable cycle with the extension reporting active and an empty error field after re-enable. The seven physics tests passed, and strict schema compilation and JavaScript/shell syntax checks passed. An isolated command fixture also verified schema installation, stock-dock state capture, uninstallation and restoration of the stock-dock state.
 
 | Area | Verified in the isolated compositor |
 | --- | --- |
@@ -96,6 +96,8 @@ The final rendered headless run completed 50 interaction assertions and the subs
 | Pointer | Native virtual pointer motion at the icon, magnification, tooltip, return to baseline |
 | Applications | Native app launch, two tracked Wayland windows, running indicator, launch bounce scheduling and settling |
 | Mouse and keyboard interactions | Actual click launch, pinned reorder, drag-away unpin, wheel cycling, left-click previews, right-click menu, Escape dismissal, Alt+F4, single-window click minimize/restore |
+| Trash | Right-click menu, open action, empty/nonempty sensitivity and a confirmation-required D-Bus request to a mock Nautilus service with a disposable fixture |
+| Show Applications | Ubuntu-themed launcher, native app grid, desktop/overview toggle behavior and layout clearance above the magnified dock |
 | Window effects | Genie and reverse Genie active and completed, captured live mesh deformation, minimized thumbnail and click-to-restore, Scale and reverse Scale completed |
 | Visibility | Overlapping and non-overlapping dodge cases, auto-hide, released struts, bottom edge reveal, fullscreen hide and return |
 | Preferences/lifecycle | Preferences window opened, actual plus/minus clicks updated icon size, extension disabled, re-enabled and disabled again |

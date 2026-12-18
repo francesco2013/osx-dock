@@ -44,6 +44,74 @@ export default class Driver extends Extension {
         console.log(`DOCK TEST CAPTURE: ${name}`);
     }
 
+    async testTrash(dock, tap, move, click, escape) {
+        // Own Nautilus' name on the private test bus. The only file that this
+        // test service can empty is the fixture it creates in the test directory.
+        const fixture = Gio.File.new_for_path(GLib.build_filenamev([
+            GLib.getenv('DOCK_TEST_WORK'), 'trash-fixture',
+        ]));
+        GLib.file_set_contents(fixture.get_path(), 'Disposable test item');
+        let request = null;
+        const service = Gio.DBusExportedObject.wrapJSObject(`<node>
+            <interface name="org.gnome.Nautilus.FileOperations2">
+                <method name="EmptyTrash">
+                    <arg type="b" direction="in"/>
+                    <arg type="a{sv}" direction="in"/>
+                </method>
+            </interface>
+        </node>`, {
+            EmptyTrashAsync([askConfirmation, platformData], invocation) {
+                request = {askConfirmation, platformData};
+                if (askConfirmation)
+                    fixture.delete(null);
+                invocation.return_value(new GLib.Variant('()', []));
+            },
+        });
+        service.export(Gio.DBus.session, '/org/gnome/Nautilus/FileOperations2');
+        let ownerId;
+        try {
+            await new Promise((resolve, reject) => {
+                ownerId = Gio.bus_own_name_on_connection(Gio.DBus.session, 'org.gnome.Nautilus',
+                    Gio.BusNameOwnerFlags.DO_NOT_QUEUE, resolve,
+                    () => reject(new Error('Private Nautilus test service could not acquire its name')));
+            });
+            const trash = dock.entries.get('trash');
+            const model = dock.model;
+            model.trashFull = false;
+            dock.refresh();
+            await tap(trash, 3);
+            await wait(300);
+            check(dock.menu.open, 'right-click opens Trash menu');
+            const menuItem = text => dock.menu.menu.box.get_children().find(row => row.label?.text === text);
+            check(!!menuItem('Open Trash'), 'Trash menu offers Open Trash');
+            check(menuItem('Empty Trash…')?.sensitive === false, 'Empty Trash disabled when known empty');
+            await escape();
+
+            model.trashFull = true;
+            dock.refresh();
+            await tap(trash, 3);
+            await wait(300);
+            const empty = menuItem('Empty Trash…');
+            check(!!empty?.sensitive, 'Empty Trash enabled for nonempty Trash');
+            await this.capture('10-trash-menu', dock);
+            const [x, y] = empty.get_transformed_position();
+            const [width, height] = empty.get_transformed_size();
+            await move(x + width / 2, y + height / 2);
+            click(true);
+            await wait(60);
+            click(false);
+            for (let i = 0; i < 20 && (!request || model.emptyingTrash); i++)
+                await wait(50);
+            check(request?.askConfirmation === true, 'Empty Trash requests native confirmation over D-Bus');
+            check(!fixture.query_exists(null), 'Mock Nautilus emptied only the disposable fixture');
+        } finally {
+            dock.menu.close();
+            if (ownerId)
+                Gio.bus_unown_name(ownerId);
+            service.unexport();
+        }
+    }
+
     async run() {
         await wait(1800);
         const ext = Main.extensionManager.lookup(ID).stateObj;
@@ -121,6 +189,34 @@ export default class Driver extends Extension {
         await wait(600);
         check(!Main.overview.visible, 'window activation closes overview');
         check(!ext.model.launches.has(APP), 'bounce settled after launch completion');
+        const showApps = dock.entries.get('show-apps');
+        check(dock.order.at(-1) === showApps, 'Show Applications is at the right end of the dock');
+        await tap(showApps);
+        await wait(600);
+        check(Main.overview.visible && Main.overview.dash.showAppsButton.checked &&
+            Main.overview._overview.controls.appDisplay.visible, 'click opens the native application grid from the desktop');
+        check(showApps.button.checked, 'Show Applications reflects the open grid');
+        const appDisplay = Main.overview._overview.controls.appDisplay;
+        const [, gridY] = appDisplay.get_transformed_position();
+        const [, gridHeight] = appDisplay.get_transformed_size();
+        check(gridY + gridHeight <= dock.monitor.y + dock.monitor.height - dock.overviewHeight + 1,
+            'application grid reserves space for the magnified dock');
+        await this.capture('11-show-applications', dock);
+        await tap(showApps);
+        await wait(600);
+        check(!Main.overview.visible, 'clicking Show Applications again returns to the desktop');
+        Main.overview.show();
+        await wait(600);
+        check(!Main.overview.dash.showAppsButton.checked, 'Activities opens the workspace overview');
+        await tap(showApps);
+        await wait(600);
+        check(Main.overview.dash.showAppsButton.checked, 'Show Applications switches the workspace overview to the grid');
+        await tap(showApps);
+        await wait(600);
+        check(Main.overview.visible && !Main.overview.dash.showAppsButton.checked,
+            'Show Applications returns to the workspace overview when opened there');
+        Main.overview.hide();
+        await wait(600);
         await move(dock.monitor.x + 20, dock.monitor.y + 100);
         await wait(400);
         await this.capture('02-desktop', dock);
@@ -285,6 +381,8 @@ export default class Driver extends Extension {
         await wait(350);
         check(ext.settings.get_int('icon-size') === priorSize, 'clicking Preferences minus restores the size');
         prefsWindow.delete(global.get_current_time());
+        await wait(500);
+        await this.testTrash(dock, tap, move, click, escape);
         console.log('DOCK TEST COMPLETE');
     }
 
