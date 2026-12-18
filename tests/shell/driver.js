@@ -8,6 +8,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const ID = 'floating-dock@francesco2013.github.io';
 const APP = 'org.example.FloatingDockTest.desktop';
+const UNPINNED_APP = 'org.example.FloatingDockUnpinnedTest.desktop';
 const wait = milliseconds => new Promise(resolve =>
     GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => {
         resolve();
@@ -166,7 +167,85 @@ export default class Driver extends Extension {
         check(!window.minimized && !ext.effects.active.size, 'secondary-monitor animation completes');
         window.move_to_monitor(previousMonitor);
         await wait(450);
+        // A maximized window used to fall back to a desktop fade. Exercise
+        // the actual dock bounds while the auto-hidden dock is revealed.
+        ext.settings.set_string('visibility', 'auto');
+        ext.settings.set_string('animation', 'genie');
+        window.maximize();
+        await wait(1100);
+        check(window.is_maximized() && dock.slide.value > dock.height, 'maximized window hides the auto-hide dock');
+        window.minimize();
+        const maximized = await this.animationFor(ext, window, 'genie', false);
+        check(maximized.destination === dock.entries.get(`app:${APP}`).destination && dock.slide.value < 2,
+            'maximized minimize reveals and targets the actual dock icon');
+        await wait(550);
+        await wait(1100);
+        window.unminimize();
+        const maximizedRestore = await this.animationFor(ext, window, 'genie', true);
+        check(maximizedRestore.destination.thumbnail && dock.slide.value < 2,
+            'maximized restore originates from the visible dock thumbnail');
+        await wait(550);
+        window.unmaximize();
+        ext.settings.set_string('visibility', 'always');
+        await wait(400);
         ext.settings.set_string('animation', 'scale');
+    }
+
+    async testOpenClose(ext, dock, app) {
+        // Launch an unpinned app and close its last window. This also covers
+        // creating and retaining the dock icon across Shell app-state changes.
+        const key = `app:${app.get_id()}`;
+        check(!dock.entries.has(key), 'stopped unpinned app has no dock slot');
+        for (const mode of ['genie', 'scale', 'suck', 'ripple', 'fold', 'spring-zoom']) {
+            ext.settings.set_string('animation', mode);
+            app.activate();
+            let opening;
+            for (let i = 0; i < 160 && !opening; i++) {
+                opening = [...ext.effects.active.values()].find(effect => effect.operation === 'map' &&
+                    effect.mode === mode && effect.window.get_title()?.startsWith('Dock test'));
+                if (!opening)
+                    await wait(15);
+            }
+            check(opening?.from === 1 && opening.to === 0 && opening.destination === dock.entries.get(key)?.destination,
+                `${mode} opens a new window from its dock icon`);
+            if (mode === 'genie') {
+                await wait(120);
+                await this.capture('animation-genie-open', dock);
+            }
+            await wait(650);
+            const windows = ext.model.appWindows(app);
+            check(windows.length === 2 && !ext.effects.active.size &&
+                windows.every(window => window.get_compositor_private()?.mapped), `${mode} opens both windows completely`);
+            if (mode === 'ripple') {
+                const secondary = ext.docks.find(candidate => candidate !== dock);
+                windows[1].move_to_monitor(secondary.monitor.index);
+                await wait(400);
+                check(windows[1].get_monitor() === secondary.monitor.index, 'unpinned app window moved to the secondary monitor');
+            }
+            for (const window of windows) {
+                const actor = window.get_compositor_private();
+                const targetDock = ext.docks.find(candidate => candidate.monitor.index === window.get_monitor());
+                window.delete(global.get_current_time());
+                let closing;
+                for (let i = 0; i < 80 && !closing; i++) {
+                    closing = ext.effects.active.get(actor);
+                    if (!closing)
+                        await wait(15);
+                }
+                check(closing?.operation === 'destroy' && closing.from === 0 && closing.to === 1 &&
+                    closing.destination === targetDock?.entries.get(key)?.destination, `${mode} closes the window into its own monitor’s dock icon`);
+                if (mode === 'genie') {
+                    await wait(120);
+                    await this.capture('animation-genie-close', dock);
+                }
+                await wait(550);
+                check(!ext.effects.active.has(actor), `${mode} completes and releases the close effect`);
+            }
+            await wait(200);
+            check(!ext.model.appWindows(app).length && !dock.entries.has(key) && !ext.model.animationApps.size,
+                `${mode} removes the stopped app icon after closing the last window`);
+        }
+        ext.settings.set_string('animation', 'fold');
     }
 
     async testTrash(dock, tap, move, click, escape) {
@@ -465,9 +544,10 @@ export default class Driver extends Extension {
         lastWindow.minimize();
         await this.animationFor(ext, lastWindow, 'fold', false);
         lastWindow.delete(global.get_current_time());
-        await wait(550);
+        await wait(850);
         check(ext.model.appWindows(app).length === 0 && !ext.effects.active.size,
             'window destruction during animation releases the active effect');
+        await this.testOpenClose(ext, dock, Shell.AppSystem.get_default().lookup_app(UNPINNED_APP));
         check(Main.extensionManager.openExtensionPrefs(ID, '', {}), 'preferences launch requested');
         let prefsWindow = null;
         for (let i = 0; i < 20 && !prefsWindow; i++) {
@@ -539,7 +619,7 @@ export default class Driver extends Extension {
             'window restores through native Shell after extension disable');
         Main.extensionManager.enableExtension(ID);
         await wait(600);
-        check(!!ext.effects && ext.effects.blocked.length === 2, 'extension re-enables after interrupted animation');
+        check(!!ext.effects && ext.effects.blocked.length === 4, 'extension re-enables after interrupted animation');
         console.log('DOCK TEST COMPLETE');
     }
 

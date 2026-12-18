@@ -55,7 +55,7 @@ export default class FloatingDockPreferences extends ExtensionPreferences {
         choice(behavior, 'Visibility', 'Choose when the dock reserves space or slides away', 'visibility',
             ['Always show', 'Dodge active window', 'Auto-hide'], ['always', 'dodge', 'auto']);
         const animationValues = Object.keys(WINDOW_ANIMATIONS);
-        choice(behavior, 'Window animation', 'Animation when minimizing or restoring a window', 'animation',
+        choice(behavior, 'Window animation', 'Animation when opening, minimizing, restoring or closing a window', 'animation',
             animationValues.map(value => WINDOW_ANIMATIONS[value].label), animationValues,
             animationValues.map(value => WINDOW_ANIMATIONS[value].description));
         toggle(behavior, 'All monitors', 'Show a dock on every connected display', 'all-monitors');
