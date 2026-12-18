@@ -16,7 +16,7 @@
         <choice value="system"/>
       </choices>
       <default>'genie'</default>
-      <summary>Minimize and restore animation</summary>
+      <summary>Open, minimize, restore and close animation</summary>
       <description>The window transition between the desktop and its dock icon or minimized thumbnail.</description>
     </key>
     <key name="all-monitors" type="b"><default>false</default><summary>Show on all monitors</summary></key>

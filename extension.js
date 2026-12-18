@@ -26,7 +26,7 @@ export default class FloatingDockExtension extends Extension {
             this.connections.connect(this.settings, 'changed::all-monitors', () => this.rebuild());
             this.hideDash();
             this.connections.connect(global, 'shutdown', () => this.disable(true));
-            this.effects = new WindowEffects(this.settings, (window, reverse) => this.target(window, reverse),
+            this.effects = new WindowEffects(this.settings, (window, operation) => this.target(window, operation),
                 (window, state) => this.model.setWindowAnimation(window, state));
         } catch (error) {
             this.disable();
@@ -82,14 +82,23 @@ export default class FloatingDockExtension extends Extension {
         }
     }
 
-    target(window, reverse) {
-        const app = this.model.tracker.get_window_app(window);
+    target(window, operation) {
+        const app = this.model.appForWindow(window);
         if (!app)
             return null;
-        const dock = this.docks.find(candidate => candidate.monitor.index === window.get_monitor()) ?? this.docks[0];
-        const target = dock?.iconRect(app, window, reverse);
+        let monitor = window.get_monitor();
+        if (monitor < 0) {
+            const rect = window.get_buffer_rect();
+            monitor = Main.layoutManager.findMonitorForPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.index;
+        }
+        const dock = this.docks.find(candidate => candidate.monitor.index === monitor) ?? this.docks[0];
+        const target = dock?.iconRect(app, window, operation === 'unminimize');
         if (!target)
             return null;
+        // A closing window may already be unmanaged. Only minimize/restore
+        // needs to publish Mutter's icon geometry for native fallbacks.
+        if (operation === 'map' || operation === 'destroy')
+            return target;
         if (!this.iconGeometries.has(window)) {
             const [hadGeometry, geometry] = window.get_icon_geometry();
             const id = window.connect('unmanaged', () => {

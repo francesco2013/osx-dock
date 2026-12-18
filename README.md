@@ -25,7 +25,7 @@ A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on W
 
 - **Frosted glass pill** with real background blur (`Shell.BlurEffect`) and automatic light/dark theme styling.
 - **Smooth lens magnification** using a continuous cosine bell curve and analytical critically damped springs that stay consistent across 60 Hz, 120 Hz, and higher refresh rates.
-- **Six window animations** for minimizing to and restoring from the dock. Choose Genie, Scale, Suck, Liquid Ripple, Accordion Fold, Spring Zoom, or the system default.
+- **Six window animations** for opening, minimizing, restoring, and closing windows from and to the dock. Choose Genie, Scale, Suck, Liquid Ripple, Accordion Fold, Spring Zoom, or the system default.
 - **Minimized window thumbnails** shown beside running apps (with click-to-restore).
 - **Native Ubuntu/GNOME integration**: uses your active icon theme (`Shell.App.create_icon_texture()`), native app favorites, Trash (with Nautilus's native confirmation dialog for Empty Trash), and GNOME's Show Applications grid.
 - **Flexible visibility modes**: Always show (reserves screen strut), Dodge active window, or Auto-hide with bottom-edge pointer reveal. Fullscreen windows automatically hide the dock on their monitor.
@@ -97,7 +97,7 @@ gsettings --schemadir "$SCHEMA_DIR" list-recursively org.gnome.shell.extensions.
 | `spread` | Magnification radius | `150` | `48` – `400` | Distance from pointer affected by the lens (logical px) |
 | `minimized-thumbnails` | Minimized window thumbnails | `true` | `true` / `false` | Show minimized windows separately beside running apps |
 | `visibility` | Visibility | `'dodge'` | `'always'`, `'dodge'`, `'auto'` | Always reserve space, dodge active window, or auto-hide |
-| `animation` | Window animation | `'genie'` | `'genie'`, `'scale'`, `'suck'`, `'ripple'`, `'fold'`, `'spring-zoom'`, `'system'` | Minimize/restore effect |
+| `animation` | Window animation | `'genie'` | `'genie'`, `'scale'`, `'suck'`, `'ripple'`, `'fold'`, `'spring-zoom'`, `'system'` | Open, minimize, restore, and close effect |
 | `all-monitors` | All monitors | `false` | `true` / `false` | Show the dock on every connected display |
 
 Example — set icon size to `54` and visibility to `always`:
@@ -182,7 +182,7 @@ The uninstaller disables Floating Dock, re-enables Ubuntu Dock if the installer 
 
 ### Minimize and Restore
 
-GNOME Shell 50 binds its native minimize and unminimize callbacks during startup. While enabled, Floating Dock records and blocks those two handlers, connects its own callbacks, and restores the original handler IDs on disable. Unsupported window types, overview states, monitor-sized windows, missing destinations, and reduced motion fall back to Shell's native behavior. Genie, Suck, Liquid Ripple, and Accordion Fold use a lightweight tiled `Clutter.DeformEffect`. Scale and Spring Zoom use actor transforms with independent horizontal and vertical scaling. All six modes use the compositor's frame clock and follow the live bounds of the app icon or minimized thumbnail. Minimizing targets the app icon, and restoring starts from the minimized thumbnail when available, falling back to the app icon.
+GNOME Shell 50 binds its native map, minimize, unminimize, and destroy callbacks during startup. While enabled, Floating Dock blocks those handlers, connects its own callbacks, and restores the original handler IDs on disable. Unsupported window types, transient dialog open/close effects, overview states, fullscreen windows, missing destinations, and reduced motion fall back to Shell's native behavior. Genie, Suck, Liquid Ripple, and Accordion Fold use a lightweight tiled `Clutter.DeformEffect`. Scale and Spring Zoom use actor transforms with independent horizontal and vertical scaling. All six modes use the compositor's frame clock and follow the live bounds of the app icon or minimized thumbnail. Normal and maximized windows open from and close into their app icons. Minimizing targets the app icon, and restoring starts from the minimized thumbnail when available, falling back to the app icon. A hidden dock is revealed for the transition, and an unpinned app's icon stays in place until its last window closes.
 
 ## Testing & Development
 
