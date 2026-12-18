@@ -4,6 +4,12 @@
 
 A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and Genie/Scale minimize animations with your active Ubuntu/GNOME icon theme.
 
+## Demo
+
+![Floating Dock live demo — hover magnification, Genie minimize, and restore](docs/demo/floating-dock-demo.gif)
+
+[Watch the 60 fps MP4 demo](docs/demo/floating-dock-demo.mp4)
+
 ## Screenshots
 
 ### Light Mode (Hover Magnification)
