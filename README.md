@@ -4,6 +4,17 @@
 
 A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and Genie/Scale minimize animations with your active Ubuntu/GNOME icon theme.
 
+## Screenshots
+
+### Light Mode (Hover Magnification)
+![Floating Dock in light mode with hover magnification](docs/screenshots/dock-magnified.png)
+
+### Dark Mode (Translucent Frosted Glass)
+![Floating Dock in dark mode with hover magnification](docs/screenshots/dock-dark.png)
+
+### Genie Minimize Animation
+![Window curving into the dock during Genie minimize](docs/screenshots/genie-minimize.png)
+
 ## Features
 
 - **Frosted glass pill** with real background blur (`Shell.BlurEffect`) and automatic light/dark theme styling.
@@ -63,6 +74,8 @@ Open the GTK4/Adwaita preferences window:
 ```sh
 gnome-extensions prefs floating-dock@local.invalid
 ```
+
+![Floating Dock GTK4/Adwaita Preferences window](docs/screenshots/preferences.png)
 
 You can also read or change any setting from the terminal using `gsettings`:
 
