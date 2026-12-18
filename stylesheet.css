@@ -1,20 +1,20 @@
 .floating-dock-glass {
     border-radius: 20px;
-    background-color: rgba(224, 234, 245, 0.15);
+    background-color: rgba(224, 234, 245, 0.06);
 }
 .floating-dock-tint {
     border-radius: 20px;
     background-gradient-direction: vertical;
-    background-gradient-start: rgba(247, 250, 255, 0.70);
-    background-gradient-end: rgba(215, 228, 243, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.80);
-    box-shadow: 0 6px 18px rgba(13, 30, 48, 0.35);
+    background-gradient-start: rgba(247, 250, 255, 0.36);
+    background-gradient-end: rgba(215, 228, 243, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 6px 18px rgba(13, 30, 48, 0.28);
 }
-.dark .floating-dock-glass { background-color: rgba(22, 30, 44, 0.20); }
+.dark .floating-dock-glass { background-color: rgba(22, 30, 44, 0.08); }
 .dark .floating-dock-tint {
-    background-gradient-start: rgba(37, 46, 60, 0.80);
-    background-gradient-end: rgba(26, 34, 47, 0.64);
-    border-color: rgba(181, 205, 232, 0.37);
+    background-gradient-start: rgba(37, 46, 60, 0.42);
+    background-gradient-end: rgba(26, 34, 47, 0.28);
+    border-color: rgba(181, 205, 232, 0.28);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
 }
 .floating-dock-icon {
