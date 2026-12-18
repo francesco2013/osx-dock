@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
     magnify, dockGeometry, spring, bounce, intersects, WINDOW_ANIMATIONS,
     MESH_ROWS, MESH_STRIDE, prepareMeshFrame, deformMeshVertex, smootherstep,
-    criticalStep, windowPhase, windowOpacity, windowTransform,
+    criticalStep, windowPhase, windowOpacity, windowTransform, meshTextureTarget, meshBounds,
 } from '../lib/physics.js';
 
 const near = (a, b, epsilon = 1e-8) => assert.ok(Math.abs(a - b) < epsilon, `${a} != ${b}`);
@@ -64,6 +64,68 @@ const meshModes = Object.keys(WINDOW_ANIMATIONS).filter(mode => WINDOW_ANIMATION
 const meshBuffer = () => new Float64Array((MESH_ROWS + 1) * MESH_STRIDE);
 const source = {width: 800, height: 600};
 const destination = {x: 220, y: 680, width: 48, height: 60};
+
+const windowPositions = [
+    {name: 'top-left', x: 12, y: 36, width: 480, height: 320},
+    {name: 'center', x: 380, y: 210, width: 520, height: 340},
+    {name: 'top-right', x: 770, y: 36, width: 500, height: 320},
+    {name: 'maximized', x: 0, y: 32, width: 1280, height: 768},
+    {name: 'bottom-edge', x: 410, y: 480, width: 460, height: 320},
+    {name: 'secondary monitor', x: -1000, y: -180, width: 760, height: 480},
+];
+
+for (const [mode, config] of Object.entries(WINDOW_ANIMATIONS)) {
+    test(`${mode} converges on the actual dock rectangle from every window position`, () => {
+        const mesh = meshBuffer();
+        const out = {};
+        const bounds = {};
+        for (const {x, y, width, height} of windowPositions) {
+            const dock = {x: 590, y: 721, width: 56, height: 70};
+            const target = {x: dock.x - x, y: dock.y - y, width: dock.width, height: dock.height};
+            for (const phase of [0, 1]) {
+                if (config.mesh) {
+                    prepareMeshFrame(mode, phase, width, height, target, mesh);
+                    meshBounds(mesh, MESH_ROWS, bounds);
+                } else {
+                    windowTransform(mode, phase, width, height, target, out);
+                    bounds.x1 = out.x;
+                    bounds.y1 = out.y;
+                    bounds.x2 = out.x + width * out.scaleX;
+                    bounds.y2 = out.y + height * out.scaleY;
+                }
+                const expected = phase ? dock : {x, y, width, height};
+                near(x + bounds.x1, expected.x);
+                near(y + bounds.y1, expected.y);
+                near(bounds.x2 - bounds.x1, expected.width);
+                near(bounds.y2 - bounds.y1, expected.height);
+            }
+        }
+    });
+}
+
+test('offscreen texture padding maps the original actor content exactly onto the target', () => {
+    const textureTarget = {};
+    const mesh = meshBuffer();
+    const bounds = {};
+    for (const {width, height} of windowPositions) {
+        for (const padding of [0, 3, 5]) {
+            const paint = {x: -8, y: -4, width: width + 16, height: height + 12};
+            const w = paint.width + padding;
+            const h = paint.height + padding;
+            meshTextureTarget(w, h, width, height, paint, destination, textureTarget);
+            for (const mode of meshModes) {
+                prepareMeshFrame(mode, 1, w, h, textureTarget, mesh);
+                meshBounds(mesh, MESH_ROWS, bounds);
+                const scaleX = (bounds.x2 - bounds.x1) / w;
+                const scaleY = (bounds.y2 - bounds.y1) / h;
+                near(textureTarget.originX + bounds.x1 - textureTarget.originX * scaleX, destination.x);
+                near(textureTarget.originY + bounds.y1 - textureTarget.originY * scaleY, destination.y);
+                near(width * scaleX, destination.width);
+                near(height * scaleY, destination.height);
+            }
+        }
+    }
+});
 
 for (const mode of meshModes) {
     test(`${mode} starts and ends at the exact source and target rectangle`, () => {
@@ -179,7 +241,7 @@ test('opacity stays solid until the final taper and is monotonic', () => {
     for (let i = 0; i <= 100; i++) {
         const p = i / 100;
         const opacity = windowOpacity(p);
-        if (p <= 0.86)
+        if (p <= 0.96)
             assert.equal(opacity, 255);
         assert.ok(opacity <= previous && opacity >= 0);
         previous = opacity;

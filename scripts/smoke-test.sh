@@ -30,13 +30,22 @@ cat > "$work/data/applications/org.example.FloatingDockUnpinnedTest.desktop" <<D
 [Desktop Entry]
 Type=Application
 Name=Dock Test Unpinned
-Exec=gjs -m $work/app.js org.example.FloatingDockUnpinnedTest
+Exec=gjs -m $work/app.js org.example.FloatingDockUnpinnedTest anchor
+Icon=applications-system
+Terminal=false
+StartupNotify=true
+DESKTOP
+cat > "$work/data/applications/org.example.FloatingDockPinnedAnchor.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Dock Test Pinned Anchor
+Exec=gjs -m $work/app.js org.example.FloatingDockPinnedAnchor anchor
 Icon=applications-system
 Terminal=false
 StartupNotify=true
 DESKTOP
 gsettings set org.gnome.shell enabled-extensions "['floating-dock-test@local.invalid', 'floating-dock@francesco2013.github.io']"
-gsettings set org.gnome.shell favorite-apps "['org.example.FloatingDockTest.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Nautilus.desktop']"
+gsettings set org.gnome.shell favorite-apps "['org.example.FloatingDockTest.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Nautilus.desktop', 'org.example.FloatingDockPinnedAnchor.desktop']"
 gsettings set org.gnome.shell disable-user-extensions false
 gsettings set org.gnome.mutter experimental-features '[]'
 # Use Ubuntu's installed visual assets in the private settings backend.
@@ -63,7 +72,7 @@ cleanup() {
     wait "$pid" 2>/dev/null || true
 }
 trap cleanup EXIT
-for i in $(seq 1 120); do
+for i in $(seq 1 240); do
     if grep -q "DOCK TEST COMPLETE\|DOCK TEST FAIL" "$log"; then break; fi
     if ! kill -0 "$pid" 2>/dev/null; then break; fi
     sleep 1

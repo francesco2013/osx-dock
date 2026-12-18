@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import GdkPixbuf from 'gi://GdkPixbuf';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -9,6 +10,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 const ID = 'floating-dock@francesco2013.github.io';
 const APP = 'org.example.FloatingDockTest.desktop';
 const UNPINNED_APP = 'org.example.FloatingDockUnpinnedTest.desktop';
+const PINNED_ANCHOR_APP = 'org.example.FloatingDockPinnedAnchor.desktop';
 const wait = milliseconds => new Promise(resolve =>
     GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => {
         resolve();
@@ -49,12 +51,13 @@ export default class Driver extends Extension {
             stream.close(null);
         }
         console.log(`DOCK TEST CAPTURE: ${name}`);
+        return path;
     }
 
     async animationFor(ext, window, mode, reverse) {
         const actor = window.get_compositor_private();
         let animation;
-        for (let i = 0; i < 16; i++) {
+        for (let i = 0; i < 80; i++) {
             animation = ext.effects.active.get(actor);
             if (animation?.mode === mode && animation.reverse === reverse)
                 break;
@@ -77,7 +80,7 @@ export default class Driver extends Extension {
     async testAnimationModes(ext, dock, window) {
         const actor = window.get_compositor_private();
         const key = `window:${window.get_stable_sequence()}`;
-        const modes = ['scale', 'suck', 'ripple', 'fold', 'spring-zoom'];
+        const modes = ['scale', 'suck', 'ripple', 'fold', 'spring-zoom', 'system'];
         for (const mode of modes) {
             await this.mappedWindow(window);
             ext.settings.set_string('animation', mode);
@@ -117,15 +120,6 @@ export default class Driver extends Extension {
         window.unminimize();
         await wait(550);
         check(!window.minimized && !ext.effects.active.size && actor.opacity === 255, 'interrupted window can be restored normally');
-
-        ext.settings.set_string('animation', 'system');
-        await this.mappedWindow(window);
-        window.minimize();
-        await wait(350);
-        check(window.minimized && !ext.effects.active.size, 'System default delegates minimize to GNOME');
-        window.unminimize();
-        await wait(350);
-        check(!window.minimized && !ext.effects.active.size, 'System default delegates restore to GNOME');
 
         const interfaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         const animationsEnabled = interfaceSettings.get_boolean('enable-animations');
@@ -191,61 +185,208 @@ export default class Driver extends Extension {
         ext.settings.set_string('animation', 'scale');
     }
 
-    async testOpenClose(ext, dock, app) {
-        // Launch an unpinned app and close its last window. This also covers
-        // creating and retaining the dock icon across Shell app-state changes.
-        const key = `app:${app.get_id()}`;
-        check(!dock.entries.has(key), 'stopped unpinned app has no dock slot');
-        for (const mode of ['genie', 'scale', 'suck', 'ripple', 'fold', 'spring-zoom']) {
-            ext.settings.set_string('animation', mode);
-            app.activate();
-            let opening;
-            for (let i = 0; i < 160 && !opening; i++) {
-                opening = [...ext.effects.active.values()].find(effect => effect.operation === 'map' &&
-                    effect.mode === mode && effect.window.get_title()?.startsWith('Dock test'));
-                if (!opening)
-                    await wait(15);
-            }
-            check(opening?.from === 1 && opening.to === 0 && opening.destination === dock.entries.get(key)?.destination,
-                `${mode} opens a new window from its dock icon`);
-            if (mode === 'genie') {
-                await wait(120);
-                await this.capture('animation-genie-open', dock);
-            }
-            await wait(650);
-            const windows = ext.model.appWindows(app);
-            check(windows.length === 2 && !ext.effects.active.size &&
-                windows.every(window => window.get_compositor_private()?.mapped), `${mode} opens both windows completely`);
-            if (mode === 'ripple') {
-                const secondary = ext.docks.find(candidate => candidate !== dock);
-                windows[1].move_to_monitor(secondary.monitor.index);
-                await wait(400);
-                check(windows[1].get_monitor() === secondary.monitor.index, 'unpinned app window moved to the secondary monitor');
-            }
-            for (const window of windows) {
-                const actor = window.get_compositor_private();
-                const targetDock = ext.docks.find(candidate => candidate.monitor.index === window.get_monitor());
-                window.delete(global.get_current_time());
-                let closing;
-                for (let i = 0; i < 80 && !closing; i++) {
-                    closing = ext.effects.active.get(actor);
-                    if (!closing)
-                        await wait(15);
+    coloredBounds(path, monitor) {
+        const pixbuf = GdkPixbuf.Pixbuf.new_from_file(path);
+        const pixels = pixbuf.get_pixels();
+        const stride = pixbuf.get_rowstride();
+        const channels = pixbuf.get_n_channels();
+        const width = pixbuf.get_width();
+        const height = pixbuf.get_height();
+        let x1 = width;
+        let y1 = height;
+        let x2 = 0;
+        let y2 = 0;
+        let count = 0;
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const offset = y * stride + x * channels;
+                // The anchor fixture's vivid green is distinct from the
+                // wallpaper, native app icons, shadows and title bars.
+                if (pixels[offset] < 75 && pixels[offset + 1] > 175 && pixels[offset + 2] < 115) {
+                    x1 = Math.min(x1, x);
+                    y1 = Math.min(y1, y);
+                    x2 = Math.max(x2, x + 1);
+                    y2 = Math.max(y2, y + 1);
+                    count++;
                 }
-                check(closing?.operation === 'destroy' && closing.from === 0 && closing.to === 1 &&
-                    closing.destination === targetDock?.entries.get(key)?.destination, `${mode} closes the window into its own monitor’s dock icon`);
-                if (mode === 'genie') {
-                    await wait(120);
-                    await this.capture('animation-genie-close', dock);
-                }
-                await wait(550);
-                check(!ext.effects.active.has(actor), `${mode} completes and releases the close effect`);
             }
-            await wait(200);
-            check(!ext.model.appWindows(app).length && !dock.entries.has(key) && !ext.model.animationApps.size,
-                `${mode} removes the stopped app icon after closing the last window`);
         }
+        return {x1: monitor.x + x1, y1: monitor.y + y1,
+            x2: monitor.x + x2, y2: monitor.y + y2, count};
+    }
+
+    async waitAnchorEffect(ext, operation, mode, window = null) {
+        let animation;
+        for (let i = 0; i < 160 && !animation; i++) {
+            animation = [...ext.effects.active.values()].find(candidate =>
+                candidate.operation === operation && candidate.mode === mode &&
+                (window ? candidate.window === window : candidate.window.get_title() === 'Anchor test'));
+            if (!animation)
+                await wait(10);
+        }
+        check(!!animation, `${mode} ${operation} runs the custom effect`);
+        return animation;
+    }
+
+    async sampleAnchor(ext, dock, animation, label, windowPhase, move = null) {
+        const {actor, timeline, reverse, mode, operation, destination} = animation;
+        const progress = timeline.get_progress();
+        timeline.pause();
+        if (move)
+            await move(dock.monitor.x + 15, dock.monitor.y + 100);
+        // Wait for a just-restored thumbnail placeholder or a newly added
+        // unpinned app to receive its real Clutter allocation.
+        let entry;
+        for (let i = 0; i < 30; i++) {
+            destination.keepVisible();
+            entry = [...dock.entries.values()].find(candidate => candidate.destination === destination);
+            if (entry?.button.has_allocation())
+                break;
+            await wait(16);
+        }
+        check(!!entry?.button.has_allocation(), `${label} has an allocated dock actor`);
+        await wait(35);
+        dock.timeline.pause();
+        const [x, y] = entry.button.get_transformed_position();
+        const [width, height] = entry.button.get_transformed_size();
+        const close = (a, b) => Math.abs(a - b) <= 1.1;
+        const {x: dx, y: dy, width: dw, height: dh} = destination;
+        check(width > 0 && height > 0 && close(x, dx) && close(y, dy) &&
+            close(width, dw) && close(height, dh), `${label} matches the icon's actual stage rectangle`);
+        check(dock.content.visible && close(animation.rect.x + animation.target.x * animation.stageScaleX, x) &&
+            close(animation.rect.y + animation.target.y * animation.stageScaleY, y) &&
+            close(animation.target.width * animation.stageScaleX, width) &&
+            close(animation.target.height * animation.stageScaleY, height), `${label} stays synchronized as the icon moves`);
+        check(![Main.wm._mapping, Main.wm._destroying, Main.wm._minimizing, Main.wm._unminimizing]
+            .some(set => set.has(actor)), `${label} has no competing native animation`);
+        const dockOpacity = dock.root.opacity;
+        try {
+            // Sample an ordinary visible frame near the dock. Find its
+            // timeline progress even for the non-linear spring phase.
+            let low = 0;
+            let high = 1;
+            for (let i = 0; i < 24; i++) {
+                const mid = (low + high) / 2;
+                const phase = windowPhase(mode, animation.from, animation.to, mid);
+                if ((phase < 0.8) !== reverse)
+                    low = mid;
+                else
+                    high = mid;
+            }
+            ext.effects.draw(animation, (low + high) / 2);
+            await wait(35);
+            const near = this.coloredBounds(await this.capture(`${label}-near`, dock), dock.monitor);
+            check(actor.opacity > 200 && near.count > 10 &&
+                near.x2 > x - 120 && near.x1 < x + width + 120 && near.y2 >= y - 180,
+            `${label} visibly travels into or out of the dock`);
+
+            // The real endpoint is normally transparent and behind the dock.
+            // Isolate only its geometry for a second compositor capture:
+            // expose the live actor at full alpha, leaving every transform
+            // and deformed vertex untouched. The dock stays allocated.
+            dock.root.opacity = 0;
+            ext.effects.draw(animation, reverse ? 0 : 1);
+            actor.opacity = 255;
+            await wait(35);
+            const painted = this.coloredBounds(await this.capture(`${label}-endpoint`, dock), dock.monitor);
+            const [ok, paintBox] = actor.get_paint_box();
+            console.log(`DOCK TEST GEOMETRY ${label} ${JSON.stringify({target: {x, y, width, height}, painted})}`);
+            check(ok && paintBox.x1 <= x + 1 && paintBox.y1 <= y + 1 &&
+                paintBox.x2 >= x + width - 1 && paintBox.y2 >= y + height - 1,
+            `${label} paint volume covers the dock endpoint`);
+            check(close(painted.x1, x) && close(painted.y1, y) &&
+                close(painted.x2, x + width) && close(painted.y2, y + height) &&
+                painted.count >= width * height * 0.88,
+            `${label} rendered pixels fill the exact dock icon bounds`);
+        } finally {
+            dock.root.opacity = dockOpacity;
+            ext.effects.draw(animation, progress);
+            dock.timeline.start();
+            timeline.start();
+        }
+        for (let i = 0; i < 100 && (ext.effects.active.has(actor) || ext.effects.pending.has(actor)); i++)
+            await wait(20);
+        check(!ext.effects.active.has(actor) && !ext.effects.pending.has(actor) &&
+            (operation === 'destroy' || (!actor.get_effects().includes(animation.effect) &&
+                actor.scale_x === 1 && actor.scale_y === 1 && actor.translation_x === 0 && actor.translation_y === 0)),
+        `${label} completes and releases the effect`);
+    }
+
+    async testDockAnchors(ext, dock, tap, move) {
+        const extensionPath = Main.extensionManager.lookup(ID).path;
+        const {WINDOW_ANIMATIONS, windowPhase} = await import(Gio.File.new_for_path(
+            GLib.build_filenamev([extensionPath, 'lib', 'physics.js'])).get_uri());
+        const modes = Object.keys(WINDOW_ANIMATIONS);
+        const visibilityModes = ['always', 'dodge', 'auto'];
+        const apps = [PINNED_ANCHOR_APP, UNPINNED_APP];
+        const positions = [
+            [32, 48], [390, 180], [760, 48], [32, 460], [500, 300],
+        ];
+        for (let index = 0; index < modes.length; index++) {
+            for (let fixture = 0; fixture < apps.length; fixture++) {
+                const mode = modes[index];
+                const app = Shell.AppSystem.get_default().lookup_app(apps[fixture]);
+                const key = `app:${apps[fixture]}`;
+                const pinned = fixture === 0;
+                const name = `${mode}-${pinned ? 'pinned' : 'unpinned'}`;
+                ext.settings.set_string('animation', mode);
+                ext.settings.set_string('visibility', visibilityModes[(index + fixture) % visibilityModes.length]);
+                ext.settings.set_boolean('minimized-thumbnails', pinned);
+                await move(dock.monitor.x + 12, dock.monitor.y + 100);
+                if (pinned) {
+                    await move(dock.monitor.x + dock.monitor.width / 2, dock.monitor.y + dock.monitor.height - 1);
+                    await wait(350);
+                    await tap(dock.entries.get(key));
+                } else {
+                    check(!dock.entries.has(key), `${name} starts without a dock slot`);
+                    app.activate();
+                }
+                const opening = await this.waitAnchorEffect(ext, 'map', mode);
+                const window = opening.window;
+                let targetDock = ext.docks.find(candidate => candidate.monitor.index === window.get_monitor()) ?? dock;
+                await this.sampleAnchor(ext, targetDock, opening, `${name}-open`, windowPhase, pinned ? move : null);
+                await this.mappedWindow(window);
+
+                if (mode === 'ripple' && !pinned) {
+                    const secondary = ext.docks.find(candidate => candidate !== dock);
+                    window.move_to_monitor(secondary.monitor.index);
+                    await wait(300);
+                    targetDock = secondary;
+                }
+                if (mode === 'system' && !pinned) {
+                    window.make_fullscreen();
+                } else if (mode === 'fold' || (mode === 'system' && pinned)) {
+                    window.maximize();
+                } else {
+                    const [px, py] = positions[(index + fixture) % positions.length];
+                    window.move_resize_frame(true, targetDock.monitor.x + Math.min(px, targetDock.monitor.width - 480),
+                        targetDock.monitor.y + Math.min(py, targetDock.monitor.height - 320), 480, 320);
+                }
+                await move(targetDock.monitor.x + 10, targetDock.monitor.y + 100);
+                await wait(950);
+                window.minimize();
+                const minimizing = await this.waitAnchorEffect(ext, 'minimize', mode, window);
+                check(!minimizing.destination.thumbnail, `${name} minimizes to app icon`);
+                await this.sampleAnchor(ext, targetDock, minimizing, `${name}-minimize`, windowPhase);
+                check(window.minimized, `${name} window is minimized`);
+                await wait(160);
+                window.unminimize();
+                const restoring = await this.waitAnchorEffect(ext, 'unminimize', mode, window);
+                check(restoring.destination.thumbnail === pinned, `${name} uses the selected thumbnail preference`);
+                await this.sampleAnchor(ext, targetDock, restoring, `${name}-restore`, windowPhase);
+                check(!window.minimized && window.get_compositor_private()?.mapped, `${name} restored window is visible`);
+                window.delete(global.get_current_time());
+                const closing = await this.waitAnchorEffect(ext, 'destroy', mode, window);
+                await this.sampleAnchor(ext, targetDock, closing, `${name}-close`, windowPhase);
+                await wait(160);
+                check(!ext.model.appWindows(app).length && (pinned || !targetDock.entries.has(key)) &&
+                    !ext.model.animationApps.size, `${name} close leaves no window or retained unpinned icon`);
+            }
+        }
+        ext.settings.set_boolean('minimized-thumbnails', true);
+        ext.settings.set_string('visibility', 'always');
         ext.settings.set_string('animation', 'fold');
+        await wait(300);
     }
 
     async testTrash(dock, tap, move, click, escape) {
@@ -547,7 +688,7 @@ export default class Driver extends Extension {
         await wait(850);
         check(ext.model.appWindows(app).length === 0 && !ext.effects.active.size,
             'window destruction during animation releases the active effect');
-        await this.testOpenClose(ext, dock, Shell.AppSystem.get_default().lookup_app(UNPINNED_APP));
+        await this.testDockAnchors(ext, dock, tap, move);
         check(Main.extensionManager.openExtensionPrefs(ID, '', {}), 'preferences launch requested');
         let prefsWindow = null;
         for (let i = 0; i < 20 && !prefsWindow; i++) {
@@ -598,9 +739,11 @@ export default class Driver extends Extension {
         // while the compositor disables and re-enables Floating Dock.
         app.activate();
         let lifecycleWindow;
-        for (let i = 0; i < 20 && !lifecycleWindow; i++) {
+        for (let i = 0; i < 30 && !lifecycleWindow; i++) {
             await wait(150);
-            lifecycleWindow = ext.model.appWindows(app)[0];
+            const windows = ext.model.appWindows(app);
+            if (windows.length === 2 && !ext.effects.active.size && !ext.effects.pending.size)
+                lifecycleWindow = windows.find(window => window === global.display.focus_window) ?? windows[0];
         }
         check(!!lifecycleWindow, 'test window opened for disable during animation');
         await this.mappedWindow(lifecycleWindow);

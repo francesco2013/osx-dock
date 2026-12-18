@@ -25,7 +25,7 @@ A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on W
 
 - **Frosted glass pill** with real background blur (`Shell.BlurEffect`) and automatic light/dark theme styling.
 - **Smooth lens magnification** using a continuous cosine bell curve and analytical critically damped springs that stay consistent across 60 Hz, 120 Hz, and higher refresh rates.
-- **Six window animations** for opening, minimizing, restoring, and closing windows from and to the dock. Choose Genie, Scale, Suck, Liquid Ripple, Accordion Fold, Spring Zoom, or the system default.
+- **Seven dock-anchored window animations** for opening, minimizing, restoring, and closing windows. Choose Genie, Scale, Suck, Liquid Ripple, Accordion Fold, Spring Zoom, or System style.
 - **Minimized window thumbnails** shown beside running apps (with click-to-restore).
 - **Native Ubuntu/GNOME integration**: uses your active icon theme (`Shell.App.create_icon_texture()`), native app favorites, Trash (with Nautilus's native confirmation dialog for Empty Trash), and GNOME's Show Applications grid.
 - **Flexible visibility modes**: Always show (reserves screen strut), Dodge active window, or Auto-hide with bottom-edge pointer reveal. Fullscreen windows automatically hide the dock on their monitor.
@@ -159,7 +159,7 @@ The uninstaller disables Floating Dock, re-enables Ubuntu Dock if the installer 
 - **No dock appears after first install:** On Wayland, GNOME Shell cannot discover a brand-new extension directory mid-session. Log out and back in once, then run `./install.sh --enable`.
 - **Doubled or glitchy minimize animations:** If you have another minimize-effect extension enabled — such as **Compiz Alike Magic Lamp Effect** (`compiz-alike-magic-lamp-effect@hermes83.github.com`) — disable it so it does not conflict with Floating Dock's Genie effect. Other Compiz effects (such as `compiz-windows-effect@hermes83.github.com`) work fine alongside Floating Dock.
 - **Code changes didn't take effect after running `./install.sh`:** CSS changes reload on disable/enable, but JavaScript changes require logging out and back in on Wayland.
-- **Reduced motion enabled in GNOME Accessibility:** Floating Dock respects GNOME's reduced-motion setting by using immediate positioning and the system window animation.
+- **Reduced motion enabled in GNOME Accessibility:** Floating Dock respects GNOME's reduced-motion setting by completing window transitions immediately.
 
 ## Architecture
 
@@ -182,7 +182,7 @@ The uninstaller disables Floating Dock, re-enables Ubuntu Dock if the installer 
 
 ### Minimize and Restore
 
-GNOME Shell 50 binds its native map, minimize, unminimize, and destroy callbacks during startup. While enabled, Floating Dock blocks those handlers, connects its own callbacks, and restores the original handler IDs on disable. Unsupported window types, transient dialog open/close effects, overview states, fullscreen windows, missing destinations, and reduced motion fall back to Shell's native behavior. Genie, Suck, Liquid Ripple, and Accordion Fold use a lightweight tiled `Clutter.DeformEffect`. Scale and Spring Zoom use actor transforms with independent horizontal and vertical scaling. All six modes use the compositor's frame clock and follow the live bounds of the app icon or minimized thumbnail. Normal and maximized windows open from and close into their app icons. Minimizing targets the app icon, and restoring starts from the minimized thumbnail when available, falling back to the app icon. A hidden dock is revealed for the transition, and an unpinned app's icon stays in place until its last window closes.
+GNOME Shell 50 binds its native map, minimize, unminimize, and destroy callbacks during startup. While enabled, Floating Dock blocks those handlers, connects its own callbacks, and restores the original handler IDs on disable. Unsupported surfaces and transient dialogs without independent dock slots retain Shell's behavior. Reduced motion completes transitions immediately. Genie, Suck, Liquid Ripple, and Accordion Fold use a lightweight tiled `Clutter.DeformEffect` with an expanded paint volume and compensation for offscreen texture padding. Scale, Spring Zoom, and System style use actor transforms with independent horizontal and vertical scaling. All seven modes use the compositor's frame clock and follow the measured stage bounds of the app icon or minimized thumbnail. New windows wait for both allocations to become available. Minimizing and closing target the app icon, and restoring starts from the minimized thumbnail when available. A hidden dock is revealed for the transition, and an unpinned app's icon stays in place until its last window closes.
 
 ## Testing & Development
 
@@ -196,7 +196,7 @@ for script in install.sh uninstall.sh scripts/smoke-test.sh; do bash -n "$script
 ```
 
 - **Unit tests (`npm test`):** Uses the built-in Node test runner with zero external dependencies.
-- **Headless compositor smoke test (`./scripts/smoke-test.sh`):** Spins up isolated temporary XDG directories, a private D-Bus session, a synthetic two-window GTK4 app, and two virtual displays (`1280x800@60Hz` and `1024x768@120Hz`) without touching host Shell settings. It exercises layout, hover magnification, drag reorder and unpin, menus, Trash D-Bus confirmation, Show Applications, every animation mode, rapid reversal, reduced motion, secondary-monitor animation targeting, window destruction, dodge/auto-hide/fullscreen, preferences, and the disable/re-enable lifecycle. Rendered PNG screenshots are saved to the printed temporary directory.
+- **Headless compositor smoke test (`./scripts/smoke-test.sh`):** Spins up isolated temporary XDG directories, a private D-Bus session, GTK4 test apps, and two virtual displays (`1280x800@60Hz` and `1024x768@120Hz`) without touching host Shell settings. It exercises layout, hover magnification, drag reorder and unpin, menus, Trash D-Bus confirmation, Show Applications, every animation mode and operation for pinned and unpinned apps, actual rendered dock-end pixel bounds, rapid reversal, reduced motion, secondary-monitor animation targeting, window destruction, dodge/auto-hide/fullscreen, preferences, and the disable/re-enable lifecycle. Rendered PNG screenshots are saved to the printed temporary directory.
 
 ### Nested Wayland Development
 
