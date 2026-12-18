@@ -1,5 +1,7 @@
 # Floating Dock for GNOME Shell 50
 
+**Version:** `1.0.0` · **License:** MIT · **Target:** GNOME Shell 50 (Wayland)
+
 A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and Genie/Scale minimize animations with your active Ubuntu/GNOME icon theme.
 
 ## Features
