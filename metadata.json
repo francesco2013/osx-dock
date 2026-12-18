@@ -1,0 +1,8 @@
+{
+  "uuid": "floating-dock@local.invalid",
+  "name": "Floating Dock",
+  "description": "A floating glass dock with native application icons, continuous magnification and window animations.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.floating-dock",
+  "version": 1
+}

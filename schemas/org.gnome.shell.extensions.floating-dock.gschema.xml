@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.floating-dock" path="/org/gnome/shell/extensions/floating-dock/">
+    <key name="icon-size" type="i"><default>56</default><range min="24" max="96"/><summary>Base icon size</summary></key>
+    <key name="magnification" type="d"><default>1.65</default><range min="1.0" max="2.5"/><summary>Peak magnification</summary></key>
+    <key name="spread" type="i"><default>150</default><range min="48" max="400"/><summary>Magnification radius in logical pixels</summary></key>
+    <key name="visibility" type="s"><choices><choice value="always"/><choice value="dodge"/><choice value="auto"/></choices><default>'dodge'</default><summary>Dock visibility</summary></key>
+    <key name="animation" type="s"><choices><choice value="genie"/><choice value="scale"/><choice value="system"/></choices><default>'genie'</default><summary>Minimize animation</summary></key>
+    <key name="all-monitors" type="b"><default>false</default><summary>Show on all monitors</summary></key>
+    <key name="minimized-thumbnails" type="b"><default>true</default><summary>Show minimized windows separately</summary></key>
+  </schema>
+</schemalist>
