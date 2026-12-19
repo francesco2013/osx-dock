@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to Floating Dock are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.1.0] - 2026-12-19
+
+### Added
+- **Four new dock-anchored window animations** alongside upgraded **Genie** and **Scale** effects (plus **System style**):
+  - **Suck** (`suck`): quick, asymmetric pull toward the dock icon.
+  - **Liquid Ripple** (`ripple`): gentle flowing waves while the window contracts.
+  - **Accordion Fold** (`fold`): clean geometric pleats folding into and out of the dock.
+  - **Spring Zoom** (`spring-zoom`): critically damped zoom with a subtle settling bounce on restore.
+- **Dock-anchored open and close animations** (`map` and `destroy`) in addition to minimize and restore, for both pinned and unpinned applications. Unpinned app icons stay in place until their last window finishes closing.
+- **Automatic display resolution and HiDPI / fractional scaling adaptation**:
+  - Mesh deformation coordinates and paint-volume bounds convert dynamically between actor-local logical coordinates and Mutter's live offscreen `resource_scale` on every frame (supporting 100%, 125%, 150%, 175%, 200%, 300%, and mixed multi-monitor scales).
+  - Listens to `St.ThemeContext` `scale-factor` changes alongside `monitors-changed` so docks rebuild and active effects settle automatically when resolution or scaling changes mid-session without restarting GNOME Shell.
+- **Window animation demo videos and documentation**:
+  - Added short 30 fps MP4 and 20 fps GIF demos for all six custom effects under `docs/demo/effects/`.
+  - Added `docs/animations.md` detailing all seven animation modes, dock-anchoring behavior, and scaling adaptation.
+- **Expanded test coverage**:
+  - Unit tests covering all animation modes and fractional/integer resource scales (`1×` through `3×`).
+  - Headless Wayland smoke tests verifying rendered dock-end pixel bounds for pinned and unpinned apps across all modes and operations, plus `./scripts/smoke-test.sh --fractional` testing 125% scaling on a `5120x1440@120Hz` virtual display and live runtime scale switches (`125% → 200% → 100%`).
+
+### Fixed
+- Expanded `FloatingDockMeshEffect` paint-volume bounds (`vfunc_modify_paint_volume`) and compensated for offscreen texture padding so deformed meshes reaching into the dock are never clipped mid-flight.
+- Prevented native GNOME Shell open/close animations from racing with or overriding Floating Dock's dock-anchored transitions while preserving clean Shell window bookkeeping.
+- Kept dock layout stable during minimize and revealed hidden docks automatically during transitions.
+
+## [1.0.0] - 2026-12-18
+
+### Added
+- Initial release of Floating Dock for GNOME Shell 50 (Wayland).
+- Translucent frosted glass pill with `Shell.BlurEffect` and automatic light/dark mode styling.
+- Continuous cosine-bell lens magnification with analytical critically damped springs (refresh-rate independent across 60 Hz, 120 Hz, and higher).
+- Native Ubuntu/GNOME icon theme integration, app favorites, drag-to-reorder/unpin, Trash with native Nautilus confirmation dialog, and Show Applications launcher.
+- Minimized window thumbnails beside running apps with click-to-restore.
+- Genie, Scale, and System window minimize/restore animations.
+- Always show, Dodge active window, and Auto-hide visibility modes, automatic fullscreen hiding, and multi-monitor support.
+- GTK4 / Adwaita preferences window, GSettings CLI schema, and safe reversible `install.sh` / `uninstall.sh` scripts.

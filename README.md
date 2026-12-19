@@ -1,14 +1,35 @@
 # Floating Dock for GNOME Shell 50
 
-**Version:** `1.0.0` · **License:** MIT · **Target:** GNOME Shell 50 (Wayland)
+**Version:** `1.1.0` · **License:** MIT · **Target:** GNOME Shell 50 (Wayland) · [Changelog](CHANGELOG.md)
 
-A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and six minimize/restore animations with your active Ubuntu/GNOME icon theme.
+A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and seven dock-anchored window animations (for opening, minimizing, restoring, and closing windows) with automatic resolution and HiDPI/fractional scaling adaptation.
 
 ## Demo
 
 ![Floating Dock live demo — hover magnification, Genie minimize, and restore](docs/demo/floating-dock-demo.gif)
 
 [Watch the 60 fps MP4 demo](docs/demo/floating-dock-demo.mp4)
+
+## Window Animation Effects
+
+Every animation is anchored to its dock icon (or minimized thumbnail) across **open, minimize, restore, and close**, and adapts automatically to any resolution and integer or fractional display scaling. See [docs/animations.md](docs/animations.md) for full details.
+
+| Genie | Scale |
+| :---: | :---: |
+| ![Genie dock-anchored animation](docs/demo/effects/genie.gif) | ![Scale dock-anchored animation](docs/demo/effects/scale.gif) |
+| Pinches into a curved funnel, then glides into the dock. ([MP4](docs/demo/effects/genie.mp4)) | Smooth, centered compression and expansion. ([MP4](docs/demo/effects/scale.mp4)) |
+
+| Suck | Liquid Ripple |
+| :---: | :---: |
+| ![Suck dock-anchored animation](docs/demo/effects/suck.gif) | ![Liquid Ripple dock-anchored animation](docs/demo/effects/ripple.gif) |
+| A quick, asymmetric pull toward the dock icon. ([MP4](docs/demo/effects/suck.mp4)) | Gentle flowing waves while the window contracts. ([MP4](docs/demo/effects/ripple.mp4)) |
+
+| Accordion Fold | Spring Zoom |
+| :---: | :---: |
+| ![Accordion Fold dock-anchored animation](docs/demo/effects/fold.gif) | ![Spring Zoom dock-anchored animation](docs/demo/effects/spring-zoom.gif) |
+| A sequence of clean geometric pleats. ([MP4](docs/demo/effects/fold.mp4)) | A damped zoom with a small settling bounce on restore. ([MP4](docs/demo/effects/spring-zoom.mp4)) |
+
+A seventh **System style** (`system`) mode provides a short GNOME-style scale transition anchored to the dock.
 
 ## Screenshots
 
@@ -26,6 +47,7 @@ A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on W
 - **Frosted glass pill** with real background blur (`Shell.BlurEffect`) and automatic light/dark theme styling.
 - **Smooth lens magnification** using a continuous cosine bell curve and analytical critically damped springs that stay consistent across 60 Hz, 120 Hz, and higher refresh rates.
 - **Seven dock-anchored window animations** for opening, minimizing, restoring, and closing windows. Choose Genie, Scale, Suck, Liquid Ripple, Accordion Fold, Spring Zoom, or System style.
+- **Automatic resolution & HiDPI/fractional scaling adaptation**: dynamically tracks live Clutter `resource_scale` and display scale changes (100%–300% and fractional scales like 125% or 150%) without restarting GNOME Shell.
 - **Minimized window thumbnails** shown beside running apps (with click-to-restore).
 - **Native Ubuntu/GNOME integration**: uses your active icon theme (`Shell.App.create_icon_texture()`), native app favorites, Trash (with Nautilus's native confirmation dialog for Empty Trash), and GNOME's Show Applications grid.
 - **Flexible visibility modes**: Always show (reserves screen strut), Dodge active window, or Auto-hide with bottom-edge pointer reveal. Fullscreen windows automatically hide the dock on their monitor.
