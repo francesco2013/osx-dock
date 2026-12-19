@@ -1,4 +1,5 @@
 import Mtk from 'gi://Mtk';
+import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
@@ -23,6 +24,7 @@ export default class FloatingDockExtension extends Extension {
             });
             this.rebuild();
             this.connections.connect(Main.layoutManager, 'monitors-changed', () => this.rebuild());
+            this.connections.connect(St.ThemeContext.get_for_stage(global.stage), 'notify::scale-factor', () => this.rebuild());
             this.connections.connect(this.settings, 'changed::all-monitors', () => this.rebuild());
             this.hideDash();
             this.connections.connect(global, 'shutdown', () => this.disable(true));

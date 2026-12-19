@@ -108,23 +108,32 @@ test('offscreen texture padding maps the original actor content exactly onto the
     const mesh = meshBuffer();
     const bounds = {};
     for (const {width, height} of windowPositions) {
-        for (const padding of [0, 3, 5]) {
-            const paint = {x: -8, y: -4, width: width + 16, height: height + 12};
-            const w = paint.width + padding;
-            const h = paint.height + padding;
-            meshTextureTarget(w, h, width, height, paint, destination, textureTarget);
-            for (const mode of meshModes) {
-                prepareMeshFrame(mode, 1, w, h, textureTarget, mesh);
-                meshBounds(mesh, MESH_ROWS, bounds);
-                const scaleX = (bounds.x2 - bounds.x1) / w;
-                const scaleY = (bounds.y2 - bounds.y1) / h;
-                near(textureTarget.originX + bounds.x1 - textureTarget.originX * scaleX, destination.x);
-                near(textureTarget.originY + bounds.y1 - textureTarget.originY * scaleY, destination.y);
-                near(width * scaleX, destination.width);
-                near(height * scaleY, destination.height);
+        for (const resourceScale of [1, 1.25, 1.5, 1.75, 2, 3]) {
+            for (const padding of [0, 3, 5]) {
+                const paint = {x: -8, y: -4, width: width + 16, height: height + 12};
+                const w = Math.ceil(paint.width * resourceScale) + padding;
+                const h = Math.ceil(paint.height * resourceScale) + padding;
+                meshTextureTarget(w, h, width, height, paint, destination, resourceScale, textureTarget);
+                for (const mode of meshModes) {
+                    prepareMeshFrame(mode, 1, w, h, textureTarget, mesh);
+                    meshBounds(mesh, MESH_ROWS, bounds);
+                    const scaleX = (bounds.x2 - bounds.x1) / w;
+                    const scaleY = (bounds.y2 - bounds.y1) / h;
+                    near(textureTarget.originX + bounds.x1 / resourceScale - textureTarget.originX * scaleX, destination.x);
+                    near(textureTarget.originY + bounds.y1 / resourceScale - textureTarget.originY * scaleY, destination.y);
+                    near(width * scaleX, destination.width);
+                    near(height * scaleY, destination.height);
+                }
             }
         }
     }
+    // Zero or invalid resourceScale falls back cleanly to 1x logical units.
+    const paint = {x: -8, y: -4, width: 816, height: 612};
+    meshTextureTarget(816, 612, 800, 600, paint, destination, 0, textureTarget);
+    prepareMeshFrame('genie', 1, 816, 612, textureTarget, mesh);
+    meshBounds(mesh, MESH_ROWS, bounds);
+    near(textureTarget.originX + bounds.x1 - textureTarget.originX * ((bounds.x2 - bounds.x1) / 816), destination.x);
+    near(textureTarget.originY + bounds.y1 - textureTarget.originY * ((bounds.y2 - bounds.y1) / 612), destination.y);
 });
 
 for (const mode of meshModes) {

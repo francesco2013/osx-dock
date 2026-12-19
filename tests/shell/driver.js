@@ -11,6 +11,7 @@ const ID = 'floating-dock@francesco2013.github.io';
 const APP = 'org.example.FloatingDockTest.desktop';
 const UNPINNED_APP = 'org.example.FloatingDockUnpinnedTest.desktop';
 const PINNED_ANCHOR_APP = 'org.example.FloatingDockPinnedAnchor.desktop';
+const FRACTIONAL = GLib.getenv('DOCK_TEST_FRACTIONAL') === '1';
 const wait = milliseconds => new Promise(resolve =>
     GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => {
         resolve();
@@ -32,12 +33,12 @@ export default class Driver extends Extension {
         this.run().catch(error => console.error(`DOCK TEST FAIL: ${error.message}\n${error.stack}`));
     }
 
-    async capture(name, dock) {
+    async capture(name, dock, region = dock.monitor) {
         const path = GLib.build_filenamev([GLib.getenv('DOCK_TEST_WORK'), `${name}.png`]);
         const stream = Gio.File.new_for_path(path).replace(null, false, Gio.FileCreateFlags.NONE, null);
         try {
             const shooter = new Shell.Screenshot();
-            const {x, y, width, height} = dock.monitor;
+            const {x, y, width, height} = region;
             await new Promise((resolve, reject) => shooter.screenshot_area(x, y, width, height, stream,
                 (object, result) => {
                     try {
@@ -211,8 +212,26 @@ export default class Driver extends Extension {
                 }
             }
         }
-        return {x1: monitor.x + x1, y1: monitor.y + y1,
-            x2: monitor.x + x2, y2: monitor.y + y2, count};
+        // Shell.Screenshot returns physical framebuffer pixels on scaled
+        // monitors. Compare their bounds in the same logical stage space as
+        // the icon, rather than mistaking screenshot pixels for coordinates.
+        const sx = width / monitor.width;
+        const sy = height / monitor.height;
+        return {x1: monitor.x + x1 / sx, y1: monitor.y + y1 / sy,
+            x2: monitor.x + x2 / sx, y2: monitor.y + y2 / sy, count: count / (sx * sy)};
+    }
+
+    anchorRegion(dock, x, y, width, height) {
+        if (!FRACTIONAL)
+            return dock.monitor;
+        // A 5120x1440 screenshot is expensive. Inspect the dock-end region
+        // of the actual stage; displaced mesh pixels will fail the test.
+        const m = dock.monitor;
+        const left = Math.max(m.x, Math.floor(x - 320));
+        const top = Math.max(m.y, Math.floor(y - 320));
+        return {x: left, y: top,
+            width: Math.min(m.x + m.width, Math.ceil(x + width + 320)) - left,
+            height: Math.min(m.y + m.height, Math.ceil(y + height + 40)) - top};
     }
 
     async waitAnchorEffect(ext, operation, mode, window = null) {
@@ -249,6 +268,7 @@ export default class Driver extends Extension {
         dock.timeline.pause();
         const [x, y] = entry.button.get_transformed_position();
         const [width, height] = entry.button.get_transformed_size();
+        const region = this.anchorRegion(dock, x, y, width, height);
         const close = (a, b) => Math.abs(a - b) <= 1.1;
         const {x: dx, y: dy, width: dw, height: dh} = destination;
         check(width > 0 && height > 0 && close(x, dx) && close(y, dy) &&
@@ -259,6 +279,14 @@ export default class Driver extends Extension {
             close(animation.target.height * animation.stageScaleY, height), `${label} stays synchronized as the icon moves`);
         check(![Main.wm._mapping, Main.wm._destroying, Main.wm._minimizing, Main.wm._unminimizing]
             .some(set => set.has(actor)), `${label} has no competing native animation`);
+        if (FRACTIONAL) {
+            const expectedScale = this.expectedResourceScale ?? 2;
+            check(actor.get_resource_scale() === expectedScale,
+                `${label} has expected ${expectedScale}x actor resource scale`);
+            if (animation.effect)
+                check(animation.effect.resourceScale === expectedScale,
+                    `${label} mesh uses the live ${expectedScale}x offscreen resource texture`);
+        }
         const dockOpacity = dock.root.opacity;
         try {
             // Sample an ordinary visible frame near the dock. Find its
@@ -275,7 +303,7 @@ export default class Driver extends Extension {
             }
             ext.effects.draw(animation, (low + high) / 2);
             await wait(35);
-            const near = this.coloredBounds(await this.capture(`${label}-near`, dock), dock.monitor);
+            const near = this.coloredBounds(await this.capture(`${label}-near`, dock, region), region);
             check(actor.opacity > 200 && near.count > 10 &&
                 near.x2 > x - 120 && near.x1 < x + width + 120 && near.y2 >= y - 180,
             `${label} visibly travels into or out of the dock`);
@@ -288,7 +316,7 @@ export default class Driver extends Extension {
             ext.effects.draw(animation, reverse ? 0 : 1);
             actor.opacity = 255;
             await wait(35);
-            const painted = this.coloredBounds(await this.capture(`${label}-endpoint`, dock), dock.monitor);
+            const painted = this.coloredBounds(await this.capture(`${label}-endpoint`, dock, region), region);
             const [ok, paintBox] = actor.get_paint_box();
             console.log(`DOCK TEST GEOMETRY ${label} ${JSON.stringify({target: {x, y, width, height}, painted})}`);
             check(ok && paintBox.x1 <= x + 1 && paintBox.y1 <= y + 1 &&
@@ -312,11 +340,11 @@ export default class Driver extends Extension {
         `${label} completes and releases the effect`);
     }
 
-    async testDockAnchors(ext, dock, tap, move) {
+    async testDockAnchors(ext, dock, tap, move, onlyModes = null) {
         const extensionPath = Main.extensionManager.lookup(ID).path;
         const {WINDOW_ANIMATIONS, windowPhase} = await import(Gio.File.new_for_path(
             GLib.build_filenamev([extensionPath, 'lib', 'physics.js'])).get_uri());
-        const modes = Object.keys(WINDOW_ANIMATIONS);
+        const modes = onlyModes ?? Object.keys(WINDOW_ANIMATIONS);
         const visibilityModes = ['always', 'dodge', 'auto'];
         const apps = [PINNED_ANCHOR_APP, UNPINNED_APP];
         const positions = [
@@ -347,13 +375,19 @@ export default class Driver extends Extension {
                 await this.sampleAnchor(ext, targetDock, opening, `${name}-open`, windowPhase, pinned ? move : null);
                 await this.mappedWindow(window);
 
-                if (mode === 'ripple' && !pinned) {
+                if (!FRACTIONAL && mode === 'ripple' && !pinned) {
                     const secondary = ext.docks.find(candidate => candidate !== dock);
                     window.move_to_monitor(secondary.monitor.index);
                     await wait(300);
                     targetDock = secondary;
                 }
-                if (mode === 'system' && !pinned) {
+                if (FRACTIONAL) {
+                    const w = Math.min(940, Math.round(targetDock.monitor.width * 0.25));
+                    const h = Math.min(690, Math.round(targetDock.monitor.height * 0.55));
+                    const left = targetDock.monitor.x + Math.round(targetDock.monitor.width * (pinned ? 0.12 : 0.62));
+                    const top = targetDock.monitor.y + Math.round(targetDock.monitor.height * 0.1);
+                    window.move_resize_frame(true, left, top, w, h);
+                } else if (mode === 'system' && !pinned) {
                     window.make_fullscreen();
                 } else if (mode === 'fold' || (mode === 'system' && pinned)) {
                     window.maximize();
@@ -457,16 +491,47 @@ export default class Driver extends Extension {
         }
     }
 
+    async configureFractionalMonitor(scale = 1.25) {
+        const service = 'org.gnome.Mutter.DisplayConfig';
+        const call = (method, parameters = null) => new Promise((resolve, reject) => {
+            Gio.DBus.session.call(service, '/org/gnome/Mutter/DisplayConfig', service,
+                method, parameters, null, Gio.DBusCallFlags.NONE, -1, null, (connection, result) => {
+                    try {
+                        resolve(connection.call_finish(result));
+                    } catch (error) {
+                        reject(error);
+                    }
+                });
+        });
+        const [serial, monitors] = (await call('GetCurrentState')).deep_unpack();
+        const [spec, modes] = monitors[0];
+        const current = modes.find(mode => mode[6]['is-current']?.deep_unpack());
+        check(monitors.length === 1 && current[1] === 5120 && current[2] === 1440,
+            'fractional test uses the reported ultrawide resolution');
+        await call('ApplyMonitorsConfig', new GLib.Variant('(uua(iiduba(ssa{sv}))a{sv})',
+            [serial, 1, [[0, 0, scale, 0, true, [[spec[0], current[0], {}]]]],
+                {'layout-mode': new GLib.Variant('u', 1)}]));
+        await wait(700);
+        const expectedWidth = Math.round(5120 / scale);
+        const expectedHeight = Math.round(1440 / scale);
+        const m = Main.layoutManager.primaryMonitor;
+        check(Math.abs(m.width - expectedWidth) <= 1 && Math.abs(m.height - expectedHeight) <= 1,
+            `${Math.round(scale * 100)}% monitor scaling is active in the actual compositor (${m.width}x${m.height})`);
+        this.expectedResourceScale = Math.ceil(scale);
+    }
+
     async run() {
         await wait(1800);
         const ext = Main.extensionManager.lookup(ID).stateObj;
         check(ext.docks.length === 1, 'primary dock created');
         check(!Main.overview.dash.visible, 'system overview dash hidden');
-        ext.settings.set_boolean('all-monitors', true);
+        if (FRACTIONAL)
+            await this.configureFractionalMonitor();
+        ext.settings.set_boolean('all-monitors', !FRACTIONAL);
         ext.settings.set_string('visibility', 'always');
         Main.overview.hide();
         await wait(700);
-        check(ext.docks.length === 2, 'two monitor docks created');
+        check(ext.docks.length === (FRACTIONAL ? 1 : 2), 'docks created for the configured monitors');
         check(ext.docks.every(dock => !!dock.strut), 'always-show reserves edge space');
         const dock = ext.docks[0];
         ext.settings.set_int('icon-size', 64);
@@ -512,6 +577,21 @@ export default class Driver extends Extension {
             pointer.notify_relative_motion(GLib.get_monotonic_time(), x - px, y - py);
             await wait(100);
         };
+        if (FRACTIONAL) {
+            await this.testDockAnchors(ext, dock, tap, move);
+            // Live scale changes without restarting Shell or the extension:
+            // verify automatic dock rebuild and mesh + transform anchoring at 200% and 100%.
+            for (const nextScale of [2.0, 1.0]) {
+                await this.configureFractionalMonitor(nextScale);
+                const rebuiltDock = ext.docks[0];
+                check(rebuiltDock.monitor.width === Main.layoutManager.primaryMonitor.width &&
+                    rebuiltDock.monitor.height === Main.layoutManager.primaryMonitor.height,
+                `dock automatically adapted to ${Math.round(nextScale * 100)}% logical resolution`);
+                await this.testDockAnchors(ext, rebuiltDock, tap, move, ['genie', 'scale']);
+            }
+            console.log('DOCK TEST COMPLETE');
+            return;
+        }
         await move(rect.x + rect.width / 2, rect.y + rect.height / 2);
         await wait(550);
         check(entry.button.scale_x > 1.2, 'pointer magnifies icon continuously');

@@ -193,10 +193,12 @@ npm test
 glib-compile-schemas --strict --dry-run schemas
 for script in install.sh uninstall.sh scripts/smoke-test.sh; do bash -n "$script"; done
 ./scripts/smoke-test.sh
+./scripts/smoke-test.sh --fractional
 ```
 
 - **Unit tests (`npm test`):** Uses the built-in Node test runner with zero external dependencies.
 - **Headless compositor smoke test (`./scripts/smoke-test.sh`):** Spins up isolated temporary XDG directories, a private D-Bus session, GTK4 test apps, and two virtual displays (`1280x800@60Hz` and `1024x768@120Hz`) without touching host Shell settings. It exercises layout, hover magnification, drag reorder and unpin, menus, Trash D-Bus confirmation, Show Applications, every animation mode and operation for pinned and unpinned apps, actual rendered dock-end pixel bounds, rapid reversal, reduced motion, secondary-monitor animation targeting, window destruction, dodge/auto-hide/fullscreen, preferences, and the disable/re-enable lifecycle. Rendered PNG screenshots are saved to the printed temporary directory.
+- **Fractional-scaling & live-scale regression (`./scripts/smoke-test.sh --fractional`):** Uses a `5120x1440@120Hz` virtual display at 125% scaling, verifies all animation modes on both sides of the ultrawide desktop while Mutter uses 2× offscreen textures, and then switches scaling live at runtime (125% → 200% → 100%) without restarting GNOME Shell to confirm automatic resolution and resource-scale adaptation.
 
 ### Nested Wayland Development
 

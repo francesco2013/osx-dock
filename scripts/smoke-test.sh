@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 # Runs only an isolated compositor and a throwaway test application.
 set -euo pipefail
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --fractional ) ]]; then
+    printf 'Usage: %s [--fractional]\n' "$0" >&2
+    exit 2
+fi
+export DOCK_TEST_FRACTIONAL=0
+if [[ ${1:-} == --fractional ]]; then
+    export DOCK_TEST_FRACTIONAL=1
+fi
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/floating-dock-test.XXXXXX")
 mkdir -p "$work"/{config,data,cache,runtime}
@@ -47,7 +55,11 @@ DESKTOP
 gsettings set org.gnome.shell enabled-extensions "['floating-dock-test@local.invalid', 'floating-dock@francesco2013.github.io']"
 gsettings set org.gnome.shell favorite-apps "['org.example.FloatingDockTest.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Nautilus.desktop', 'org.example.FloatingDockPinnedAnchor.desktop']"
 gsettings set org.gnome.shell disable-user-extensions false
-gsettings set org.gnome.mutter experimental-features '[]'
+if [[ $DOCK_TEST_FRACTIONAL == 1 ]]; then
+    gsettings set org.gnome.mutter experimental-features "['scale-monitor-framebuffer', 'xwayland-native-scaling']"
+else
+    gsettings set org.gnome.mutter experimental-features '[]'
+fi
 # Use Ubuntu's installed visual assets in the private settings backend.
 if [[ -d /usr/share/icons/Yaru ]]; then
     gsettings set org.gnome.desktop.interface icon-theme Yaru
@@ -60,7 +72,12 @@ printf 'Isolated logs: %s\n' "$work"
 dbus-run-session -- bash -c '
 set -euo pipefail
 log="$DOCK_TEST_WORK/shell.log"
-gnome-shell --headless --wayland --no-x11 --virtual-monitor=1280x800@60 --virtual-monitor=1024x768@120 --wayland-display=dock-test --mode=user >"$log" 2>&1 &
+if [[ $DOCK_TEST_FRACTIONAL == 1 ]]; then
+    monitors=(--virtual-monitor=5120x1440@120)
+else
+    monitors=(--virtual-monitor=1280x800@60 --virtual-monitor=1024x768@120)
+fi
+gnome-shell --headless --wayland --no-x11 "${monitors[@]}" --wayland-display=dock-test --mode=user >"$log" 2>&1 &
 pid=$!
 cleanup() {
     if kill -0 "$pid" 2>/dev/null; then
