@@ -32,13 +32,20 @@
 .dark .floating-dock-show-apps { color: #eef4fa; }
 .floating-dock-icon:checked .floating-dock-show-apps { color: #eef4fa; }
 .floating-dock-dot {
-    border-radius: 3px;
-    background-color: #3c5169;
-    box-shadow: 0 0 4px rgba(60, 81, 105, 0.4);
+    border-radius: 4px;
+    background-color: #172b45;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
-.dark .floating-dock-dot { background-color: #b0c1d3; }
-.floating-dock-dot.focused { background-color: #387cba; box-shadow: 0 0 5px #7cbefa; }
-.dark .floating-dock-dot.focused { background-color: #88c7ff; }
+.dark .floating-dock-dot {
+    background-color: #f4f8ff;
+    border-color: #172b45;
+}
+.floating-dock-indicators.focused .floating-dock-dot {
+    background-color: #0875df;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
+}
+.dark .floating-dock-indicators.focused .floating-dock-dot { background-color: #78c5ff; }
 .floating-dock-separator { background-color: rgba(78, 105, 135, 0.42); }
 .dark .floating-dock-separator { background-color: rgba(209, 227, 247, 0.32); }
 .floating-dock-tooltip {
