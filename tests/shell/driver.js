@@ -609,6 +609,10 @@ export default class Driver extends Extension {
         check(ext.model.appWindows(app).length === 2, 'launch created two tracked Wayland windows');
         await wait(650);
         check(entry.dot.visible, 'running indicator visible');
+        check(entry.item.windowCount === 2 && entry.dot.get_children().length === 2,
+            'two windows produce two running dots');
+        check(entry.dot.get_children().every(dot => dot.width >= 7 && dot.height >= 7),
+            'running dots use the larger visible size');
         Main.activateWindow(ext.model.appWindows(app)[0]);
         Main.overview.hide();
         await wait(600);
