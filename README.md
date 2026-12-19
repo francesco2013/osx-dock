@@ -4,6 +4,12 @@
 
 A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and seven dock-anchored window animations (for opening, minimizing, restoring, and closing windows) with automatic resolution and HiDPI/fractional scaling adaptation.
 
+## What's New in v1.1.1
+
+- **Per-window running indicators:** Each running app now displays one indicator dot per open window (for example, three open Terminal windows show three dots), centered under the icon and automatically scaled to fit the icon width.
+- **Higher contrast on light and dark themes:** Larger 7 px dots with crisp contrasting borders and shadows (deep navy with white border in light mode, bright off-white with dark border in dark mode), plus bright accent-blue highlighting for the focused app.
+- **Indicator test coverage:** Added unit and shell-driver tests verifying per-window dot counts, centering, and scaling.
+
 ## Demo
 
 ![Floating Dock live demo — hover magnification, Genie minimize, and restore](docs/demo/floating-dock-demo.gif)
