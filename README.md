@@ -1,6 +1,6 @@
 # Floating Dock for GNOME Shell 50
 
-**Version:** `1.1.0` · **License:** MIT · **Target:** GNOME Shell 50 (Wayland) · [Changelog](CHANGELOG.md)
+**Version:** `1.1.1` · **License:** MIT · **Target:** GNOME Shell 50 (Wayland) · [Changelog](CHANGELOG.md)
 
 A standalone, macOS-inspired bottom-edge floating dock for **GNOME Shell 50 on Wayland**. Built with native GNOME Shell / Clutter / St APIs and zero external runtime dependencies, Floating Dock pairs translucent frosted glass, continuous parabolic icon magnification, smooth spring physics, and seven dock-anchored window animations (for opening, minimizing, restoring, and closing windows) with automatic resolution and HiDPI/fractional scaling adaptation.
 
@@ -45,6 +45,7 @@ A seventh **System style** (`system`) mode provides a short GNOME-style scale tr
 - **Smooth lens magnification** using a continuous cosine bell curve and analytical critically damped springs that stay consistent across 60 Hz, 120 Hz, and higher refresh rates.
 - **Seven dock-anchored window animations** for opening, minimizing, restoring, and closing windows. Choose Genie, Scale, Suck, Liquid Ripple, Accordion Fold, Spring Zoom, or System style.
 - **Automatic resolution & HiDPI/fractional scaling adaptation**: dynamically tracks live Clutter `resource_scale` and display scale changes (100%–300% and fractional scales like 125% or 150%) without restarting GNOME Shell.
+- **Per-window running indicators**: one high-contrast dot under each app icon for every open window (e.g. three Terminal windows show three dots), clearly visible on both light and dark themes, with the focused app highlighted.
 - **Minimized window thumbnails** shown beside running apps (with click-to-restore).
 - **Native Ubuntu/GNOME integration**: uses your active icon theme (`Shell.App.create_icon_texture()`), native app favorites, Trash (with Nautilus's native confirmation dialog for Empty Trash), and GNOME's Show Applications grid.
 - **Flexible visibility modes**: Always show (reserves screen strut), Dodge active window, or Auto-hide with bottom-edge pointer reveal. Fullscreen windows automatically hide the dock on their monitor.

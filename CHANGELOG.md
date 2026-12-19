@@ -5,6 +5,15 @@ All notable changes to Floating Dock are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-19
+
+### Fixed
+- **Running indicators are now clearly visible and show one dot per open window**: apps with several windows display a matching row of dots (scaled to fit the icon width), instead of a single faint 5 px dot.
+- **Higher-contrast indicator styling**: dots have a white outline and drop shadow in light mode and an inverted fill in dark mode, so they stand out on any wallpaper; the focused app's dots are highlighted in accent blue.
+
+### Added
+- Unit tests for per-window indicator counts and layout (`tests/indicators.test.js`).
+
 ## [1.1.0] - 2026-12-19
 
 ### Added
