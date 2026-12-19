@@ -39,9 +39,6 @@ A seventh **System style** (`system`) mode provides a short GNOME-style scale tr
 ### Dark Mode (Translucent Frosted Glass)
 ![Floating Dock in dark mode with hover magnification](docs/screenshots/dock-dark.png)
 
-### Genie Minimize Animation
-![Window curving into the dock during Genie minimize](docs/screenshots/genie-minimize.png)
-
 ## Features
 
 - **Frosted glass pill** with real background blur (`Shell.BlurEffect`) and automatic light/dark theme styling.
