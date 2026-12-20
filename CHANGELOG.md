@@ -5,7 +5,7 @@ All notable changes to Floating Dock are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-20
 
 ### Added
 - A **Multiple-window click** preference (`multi-window-click`) with Show all windows, Window previews and Cycle windows modes. Changes apply immediately.
