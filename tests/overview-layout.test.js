@@ -60,3 +60,25 @@ test('windows without buffer margins fill the same preview outline', () => {
     assert.deepEqual(previewBufferGeometry(frame, frame, 600, 400),
         {x: 0, y: 0, width: 600, height: 400});
 });
+
+import {readFileSync} from 'node:fs';
+
+test('overview stylesheet uses hover close button without blue contour outline', () => {
+    const css = readFileSync(new URL('../stylesheet.css', import.meta.url), 'utf8');
+    assert.ok(!css.includes('.floating-dock-overview-outline'), 'blue contour outline rule should be removed');
+    assert.ok(!css.includes('#87ceff'), 'cyan/blue overview highlight color should be removed');
+    assert.ok(css.includes('.floating-dock-overview-frame'), 'preview frame class should exist');
+    assert.ok(css.includes('.floating-dock-overview-close'), 'close button class should exist');
+    assert.ok(css.includes('.floating-dock-overview-close-icon'), 'close button icon class should exist');
+});
+
+test('window overview source implements hover zoom, close button and unmanaged cleanup', () => {
+    const src = readFileSync(new URL('../lib/windowOverview.js', import.meta.url), 'utf8');
+    assert.ok(!src.includes('floating-dock-overview-outline'), 'outline actor should not be created');
+    assert.ok(src.includes('set_pivot_point(0.5, 0.5)'), 'card container should pivot around center for zoom');
+    assert.ok(src.includes('HOVER_SCALE'), 'hover zoom scale should be defined');
+    assert.ok(src.includes('window-close-symbolic'), 'close button should use standard close icon');
+    assert.ok(src.includes('window.delete(global.get_current_time())'), 'close action should delete the MetaWindow');
+    assert.ok(src.includes("'unmanaged'"), 'overview should listen for unmanaged windows');
+    assert.ok(src.includes('windowConnections.destroy()'), 'window signals should be cleaned up on re-render/close');
+});

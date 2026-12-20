@@ -47,7 +47,7 @@ The dock is shown with 14 pinned applications, including Firefox, Opera, GNOME F
 
 [![Two Firefox windows displayed side by side for selection](docs/media/app-window-overview.png)](docs/media/app-window-overview.png)
 
-The default window overview adapts its layout to the number and aspect ratios of open windows. Previews are aligned to each window's visible frame (client-side shadows are cropped), so outlines sit exactly on the window edges. Click a preview to activate that window, or dismiss the overview to return to the desktop.
+The default window overview adapts its layout to the number and aspect ratios of open windows. Previews are aligned to each window's visible frame (client-side shadows are cropped), zoom smoothly on hover, and show a GNOME Overview-style top-right close button. Click a preview to activate that window, click its close button to close it in place, or dismiss the overview to return to the desktop.
 
 | Three windows | Four windows |
 | :---: | :---: |
@@ -158,7 +158,7 @@ The uninstaller removes the extension and restores Ubuntu Dock if the installer 
 
 The **Multiple-window click** preference controls how an app icon responds when it has more than one open window:
 
-- **Window overview** (`overview`, default) displays all open windows of the app in a large, non-overlapping layout over the wallpaper, including minimized windows and windows on other workspaces. Select a window to activate it, or press Escape or click the background to dismiss the overview. Arrow keys or Tab navigate the previews and Enter selects the focused window.
+- **Window overview** (`overview`, default) displays all open windows of the app in a large, non-overlapping layout over the wallpaper, including minimized windows and windows on other workspaces. Hover a preview to zoom it and reveal its top-right close button, select a window to activate it, or press Escape or click the background to dismiss the overview. Arrow keys or Tab navigate the previews and Enter selects the focused window.
 - **Show all windows** (`show-all`) restores and raises the app's windows on the current workspace and focuses the most recently used one. If the app has no windows on the current workspace, its windows are restored across workspaces and the most recently used window is activated on its workspace.
 - **Window previews** (`previews`) opens the thumbnail popup shown in the dock walkthrough.
 - **Cycle windows** (`cycle`) advances focus through the app's open windows, like scrolling over its icon.

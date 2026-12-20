@@ -1,20 +1,20 @@
 .floating-dock-glass {
     border-radius: 20px;
-    background-color: rgba(224, 234, 245, 0.06);
+    background-color: rgba(224, 234, 245, 0.04);
 }
 .floating-dock-tint {
     border-radius: 20px;
     background-gradient-direction: vertical;
-    background-gradient-start: rgba(247, 250, 255, 0.36);
-    background-gradient-end: rgba(215, 228, 243, 0.22);
-    border: 1px solid rgba(255, 255, 255, 0.55);
+    background-gradient-start: rgba(247, 250, 255, 0.24);
+    background-gradient-end: rgba(215, 228, 243, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.42);
     box-shadow: 0 6px 18px rgba(13, 30, 48, 0.28);
 }
-.dark .floating-dock-glass { background-color: rgba(22, 30, 44, 0.08); }
+.dark .floating-dock-glass { background-color: rgba(22, 30, 44, 0.05); }
 .dark .floating-dock-tint {
-    background-gradient-start: rgba(37, 46, 60, 0.42);
-    background-gradient-end: rgba(26, 34, 47, 0.28);
-    border-color: rgba(181, 205, 232, 0.28);
+    background-gradient-start: rgba(37, 46, 60, 0.28);
+    background-gradient-end: rgba(26, 34, 47, 0.18);
+    border-color: rgba(181, 205, 232, 0.22);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
 }
 .floating-dock-icon {
@@ -69,14 +69,30 @@
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
 }
 .floating-dock-overview-card { padding: 0; border: 0; background-color: transparent; }
-.floating-dock-overview-outline {
+.floating-dock-overview-frame {
     border-radius: 6px;
-    border: 3px solid transparent;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 .floating-dock-overview-fallback { background-color: rgba(28, 38, 52, 0.88); }
-.floating-dock-overview-card:hover .floating-dock-overview-outline,
-.floating-dock-overview-card:focus .floating-dock-overview-outline {
-    border-color: #87ceff;
+.floating-dock-overview-close {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 999px;
+    color: #ffffff;
+    background-color: rgba(36, 36, 36, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.floating-dock-overview-close:hover {
+    background-color: rgba(58, 58, 58, 0.96);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+.floating-dock-overview-close:active {
+    background-color: rgba(24, 24, 24, 0.98);
+}
+.floating-dock-overview-close-icon {
+    icon-size: 16px;
 }
 .floating-dock-overview-title {
     color: #f4f8ff;
@@ -84,4 +100,3 @@
     font-weight: 500;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
 }
-.floating-dock-overview-card:focus .floating-dock-overview-title { color: #b5e3ff; }

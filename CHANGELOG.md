@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-21
+
+### Changed
+- **GNOME Overview-style window previews**: removed the blue hover contour border in the application window overview in favor of a smooth centered hover zoom (with sibling raise and reduced-motion support) and subtle frame shadow.
+- **Refined dock glass translucency**: tuned light and dark frosted-glass pill opacity for a cleaner translucent look.
+
+### Added
+- **In-overview window close button**: hovering or focusing a window preview reveals a circular top-right `×` button that closes the window without activating it, re-laying out remaining previews in place and dismissing the overview automatically when the last window closes.
+- Unit tests verifying the updated overview stylesheet rules, hover zoom, close button, and unmanaged window signal cleanup.
+
 ## [1.3.1] - 2026-12-20
 
 ### Fixed
