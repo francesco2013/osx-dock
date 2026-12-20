@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-20
+
+### Fixed
+- **Window overview outlines now match the visible window frames**: previews are sized from each window's frame instead of its compositor buffer, so client-side shadows no longer shrink or offset the preview, and the highlight outline sits exactly on the window edge.
+- The fallback app icon (shown when a live preview is unavailable) is now centered precisely inside its preview.
+
+### Added
+- Unit tests for preview buffer geometry with client-side shadows.
+
 ## [1.3.0] - 2026-12-20
 
 ### Added

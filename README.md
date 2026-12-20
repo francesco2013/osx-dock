@@ -47,7 +47,7 @@ The dock is shown with 14 pinned applications, including Firefox, Opera, GNOME F
 
 [![Two Firefox windows displayed side by side for selection](docs/media/app-window-overview.png)](docs/media/app-window-overview.png)
 
-The default window overview adapts its layout to the number and aspect ratios of open windows. Click a preview to activate that window, or dismiss the overview to return to the desktop.
+The default window overview adapts its layout to the number and aspect ratios of open windows. Previews are aligned to each window's visible frame (client-side shadows are cropped), so outlines sit exactly on the window edges. Click a preview to activate that window, or dismiss the overview to return to the desktop.
 
 | Three windows | Four windows |
 | :---: | :---: |
