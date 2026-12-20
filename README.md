@@ -43,6 +43,18 @@
 
 The dock is shown with 14 pinned applications, including Firefox, Opera, GNOME Files, Sublime Text, GIMP and VLC. The 1600 × 900 captures show native application windows, real window previews and two minimized thumbnails under GNOME Shell 50.
 
+### Application window overview
+
+[![Two Firefox windows displayed side by side for selection](docs/media/app-window-overview.png)](docs/media/app-window-overview.png)
+
+The default window overview adapts its layout to the number and aspect ratios of open windows. Click a preview to activate that window, or dismiss the overview to return to the desktop.
+
+| Three windows | Four windows |
+| :---: | :---: |
+| [![Three Firefox windows across one row](docs/media/app-window-overview-three.png)](docs/media/app-window-overview-three.png) | [![Four Firefox windows arranged in a grid](docs/media/app-window-overview-four.png)](docs/media/app-window-overview-four.png) |
+
+### Dock appearance
+
 | Light glass and magnification | Dark glass |
 | :---: | :---: |
 | [![Light glass with app tooltip](docs/media/hero-dock-light.png)](docs/media/hero-dock-light.png) | [![Dark glass with running indicators](docs/media/dock-dark-glass.png)](docs/media/dock-dark-glass.png) |
@@ -134,7 +146,7 @@ The uninstaller removes the extension and restores Ubuntu Dock if the installer 
 | --- | --- |
 | Magnify and see the app name | Hover or glide across icons |
 | Launch, focus or minimize a single-window app | Left-click its icon |
-| Show all open windows of an app | Left-click its icon (default for multiple windows) |
+| View and select any open window of an app | Left-click its icon (default for multiple windows) |
 | Cycle through open windows | Scroll over an app icon |
 | Open a new window | Middle-click the app, where supported |
 | Pin, unpin, quit or open a window | Right-click for the context menu |
@@ -146,7 +158,8 @@ The uninstaller removes the extension and restores Ubuntu Dock if the installer 
 
 The **Multiple-window click** preference controls how an app icon responds when it has more than one open window:
 
-- **Show all windows** (`show-all`, default) restores and raises the app's windows on the current workspace and focuses the most recently used one. If the app has no windows on the current workspace, its windows are restored across workspaces and the most recently used window is activated on its workspace.
+- **Window overview** (`overview`, default) displays all open windows of the app in a large, non-overlapping layout over the wallpaper, including minimized windows and windows on other workspaces. Select a window to activate it, or press Escape or click the background to dismiss the overview. Arrow keys or Tab navigate the previews and Enter selects the focused window.
+- **Show all windows** (`show-all`) restores and raises the app's windows on the current workspace and focuses the most recently used one. If the app has no windows on the current workspace, its windows are restored across workspaces and the most recently used window is activated on its workspace.
 - **Window previews** (`previews`) opens the thumbnail popup shown in the dock walkthrough.
 - **Cycle windows** (`cycle`) advances focus through the app's open windows, like scrolling over its icon.
 
@@ -164,7 +177,7 @@ Open the preferences using GNOME Extensions or the command in Quick start.
 | Minimized window thumbnails | On | On / Off |
 | Visibility | Dodge active window | Always show / Dodge active window / Auto-hide |
 | Window animation | Genie | All seven effects |
-| Multiple-window click | Show all windows | Show all windows / Window previews / Cycle windows |
+| Multiple-window click | Window overview | Window overview / Show all windows / Window previews / Cycle windows |
 | All monitors | Off | On / Off |
 
 The settings are also available through GSettings:
@@ -175,7 +188,7 @@ gsettings --schemadir "$SCHEMA_DIR" list-recursively org.gnome.shell.extensions.
 
 gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock icon-size 64
 gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock visibility 'always'
-gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock multi-window-click 'show-all'
+gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock multi-window-click 'overview'
 ```
 
 ### Glass customization
@@ -202,6 +215,7 @@ The glass, tint, border, shadow, tooltip and indicators can be customized in the
 | [lib/physics.js](lib/physics.js) | Cosine lens, analytical spring, geometry and deformation math |
 | [lib/windowEffects.js](lib/windowEffects.js) | Shell window transition callbacks and animation modes |
 | [lib/menu.js](lib/menu.js) | Context menus and native Clutter window previews |
+| [lib/windowOverview.js](lib/windowOverview.js) | Application window selection overview with live previews and monitor-aware grid layout |
 | [lib/intellihide.js](lib/intellihide.js) | Visibility, active-window overlap and Wayland edge reveal |
 | [prefs.js](prefs.js) and [schemas/](schemas/) | GTK4/libadwaita preferences and GSettings |
 

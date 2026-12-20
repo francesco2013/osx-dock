@@ -60,3 +60,28 @@
 .dark .floating-dock-tooltip { color: #eef4fa; background-color: rgba(37, 49, 64, 0.97); border-color: rgba(190, 211, 235, 0.3); }
 .floating-dock-thumbnail { background-color: rgba(92, 130, 170, 0.18); border-radius: 7px; }
 .floating-dock-menu .popup-menu-item { spacing: 12px; }
+.floating-dock-overview-shade { background-color: rgba(15, 23, 36, 0.28); }
+.floating-dock-overview-heading {
+    color: #f4f8ff;
+    font-weight: 600;
+    font-size: 15pt;
+    text-align: center;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+}
+.floating-dock-overview-card { padding: 0; border: 0; background-color: transparent; }
+.floating-dock-overview-preview {
+    border-radius: 8px;
+    border: 2px solid transparent;
+}
+.floating-dock-overview-fallback { background-color: rgba(28, 38, 52, 0.88); }
+.floating-dock-overview-card:hover .floating-dock-overview-preview,
+.floating-dock-overview-card:focus .floating-dock-overview-preview {
+    border-color: #78c5ff;
+}
+.floating-dock-overview-title {
+    color: #f4f8ff;
+    text-align: center;
+    font-weight: 500;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+}
+.floating-dock-overview-card:focus .floating-dock-overview-title { color: #b5e3ff; }

@@ -5,6 +5,14 @@ All notable changes to Floating Dock are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- A **Window overview** multi-window click mode that presents every open window of the selected app in a non-overlapping layout over the desktop wallpaper. Select a preview to activate its window, including minimized windows or those on another workspace.
+
+### Changed
+- Window overview is now the default multi-window click mode. Show all windows, Window previews and Cycle windows remain available in Preferences.
+
 ## [1.2.0] - 2026-12-20
 
 ### Added

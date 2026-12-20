@@ -683,7 +683,37 @@ export default class Driver extends Extension {
         await move(dock.monitor.x + 10, dock.monitor.y + 100);
 
         const windows = ext.model.appWindows(app);
-        check(ext.settings.get_string('multi-window-click') === 'show-all', 'show-all is the default multi-window click mode');
+        check(ext.settings.get_string('multi-window-click') === 'overview', 'window overview is the default multi-window click mode');
+        windows[0].minimize();
+        await wait(650);
+        await tap(entry);
+        await wait(350);
+        const overview = dock.windowOverview;
+        check(overview.open && overview.cards.length === 2, 'default click opens an overview of both app windows');
+        check(windows[0].minimized, 'opening the overview preserves minimized state');
+        const card = overview.cards.find(candidate => candidate.window === windows[0]);
+        const other = overview.cards.find(candidate => candidate.window === windows[1]);
+        const [cardX, cardY] = card.button.get_transformed_position();
+        const [otherX] = other.button.get_transformed_position();
+        check(cardX + card.button.width <= otherX || otherX + other.button.width <= cardX,
+            'two windows are displayed side by side');
+        await this.capture('04-app-overview', dock);
+        await move(cardX + card.button.width / 2, cardY + card.button.height / 2);
+        click(true);
+        await wait(60);
+        click(false);
+        await wait(650);
+        check(!overview.open && !windows[0].minimized && global.display.focus_window === windows[0],
+            'selecting the minimized preview dismisses the overview and restores and focuses the window');
+        await tap(entry);
+        await wait(300);
+        check(overview.open, 'overview can reopen after a selection');
+        const previousFocus = global.display.focus_window;
+        await escape();
+        check(!overview.open && global.display.focus_window === previousFocus,
+            'Escape dismisses the overview without changing the focused window');
+
+        ext.settings.set_string('multi-window-click', 'show-all');
         const unrelatedApp = Shell.AppSystem.get_default().lookup_app(UNPINNED_APP);
         unrelatedApp.activate();
         let unrelated;

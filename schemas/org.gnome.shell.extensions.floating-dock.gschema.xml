@@ -7,13 +7,14 @@
     <key name="visibility" type="s"><choices><choice value="always"/><choice value="dodge"/><choice value="auto"/></choices><default>'dodge'</default><summary>Dock visibility</summary></key>
     <key name="multi-window-click" type="s">
       <choices>
+        <choice value="overview"/>
         <choice value="show-all"/>
         <choice value="previews"/>
         <choice value="cycle"/>
       </choices>
-      <default>'show-all'</default>
+      <default>'overview'</default>
       <summary>Multiple-window click behavior</summary>
-      <description>What happens when clicking an app with multiple open windows. Show all restores and raises the app's windows on the current workspace, or across workspaces if none are on the current workspace. Previews opens the window preview menu, and cycle focuses the next window.</description>
+      <description>Overview displays all of the app's windows for selection. Show all restores and raises windows, previews opens the compact window menu, and cycle focuses the next window.</description>
     </key>
     <key name="animation" type="s">
       <choices>

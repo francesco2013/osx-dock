@@ -41,16 +41,16 @@ function fixture() {
     return {model, display, events, windows, window, item, previews, otherWorkspace};
 }
 
-test('multi-window-click schema defaults to show-all and supports all three choices', () => {
+test('multi-window-click schema defaults to the overview and supports all four choices', () => {
     const schema = readFileSync(new URL('../schemas/org.gnome.shell.extensions.floating-dock.gschema.xml', import.meta.url), 'utf8');
     const key = schema.match(/<key name="multi-window-click" type="s">([\s\S]*?)<\/key>/)?.[1];
     assert.ok(key);
-    assert.match(key, /<default>'show-all'<\/default>/);
+    assert.match(key, /<default>'overview'<\/default>/);
     assert.deepEqual([...key.matchAll(/<choice value="([^"]+)"\/>/g)].map(match => match[1]),
-        ['show-all', 'previews', 'cycle']);
+        ['overview', 'show-all', 'previews', 'cycle']);
 });
 
-test('default click restores and raises current-workspace windows in MRU order', () => {
+test('show-all restores and raises current-workspace windows in MRU order', () => {
     const {model, display, events, windows, window, item, previews, otherWorkspace} = fixture();
     const recent = window('recent', 90, {minimized: true});
     const oldest = window('oldest', 10, {minimized: true});
@@ -61,7 +61,7 @@ test('default click restores and raises current-workspace windows in MRU order',
     // Shell orders visible windows ahead of minimized windows; the MRU must
     // come from the user timestamps rather than the input list's first element.
     windows.push(visible, sticky, recent, oldest, remote, dialog);
-    model.activate(item, previews);
+    model.activate(item, previews, 'show-all');
     assert.deepEqual(events, ['restore:oldest', 'raise:oldest', 'raise:sticky',
         'raise:visible', 'restore:recent', 'raise:recent', 'focus:recent']);
     assert.equal(display.focus_window, recent);
@@ -90,13 +90,15 @@ test('show-all preserves the focused window when user timestamps are tied', () =
     assert.deepEqual(events, ['raise:other', 'raise:focused', 'focus:focused']);
 });
 
-test('previews invokes only the preview callback with the app windows', () => {
+test('default overview and previews pass all app windows to their display callback', () => {
     const {model, events, windows, window, item} = fixture();
-    windows.push(window('one', 10), window('two', 20, {minimized: true}));
+    windows.push(window('one', 10), window('two', 20, {minimized: true}), window('three', 30, {workspace: {}}));
     let previewWindows;
+    model.activate(item, list => { previewWindows = list; events.push('overview'); });
+    assert.deepEqual([...previewWindows], windows);
     model.activate(item, list => { previewWindows = list; events.push('previews'); }, 'previews');
     assert.deepEqual([...previewWindows], windows);
-    assert.deepEqual(events, ['previews']);
+    assert.deepEqual(events, ['overview', 'previews']);
     assert.equal(windows[1].minimized, true);
 });
 
@@ -116,7 +118,7 @@ test('cycle advances focus using the existing stable window order and wraps', ()
 });
 
 test('single-window, launch and minimized-thumbnail clicks are independent of the mode', () => {
-    for (const mode of ['show-all', 'previews', 'cycle']) {
+    for (const mode of ['overview', 'show-all', 'previews', 'cycle']) {
         const {model, display, events, windows, window, item, previews} = fixture();
         model.activate(item, previews, mode);
         const only = window('only', 10);
@@ -138,7 +140,7 @@ test('Dock reads the live setting on each click and retains the preview callback
     windows.push(first, second);
     const dock = Object.create(Dock.prototype);
     const entry = {item};
-    let mode = 'show-all';
+    let mode = 'overview';
     dock.model = model;
     dock.settings = {get_string(key) { assert.equal(key, 'multi-window-click'); return mode; }};
     dock.menu = {close() {}, show(candidate, preview) {
@@ -146,11 +148,19 @@ test('Dock reads the live setting on each click and retains the preview callback
         assert.equal(preview, true);
         events.push('previews');
     }};
+    dock.windowOverview = {close() {}, show(app, candidates) {
+        assert.equal(app, item.app);
+        assert.deepEqual([...candidates], windows);
+        events.push('overview');
+        return true;
+    }};
+    dock.activate(entry);
+    mode = 'show-all';
     dock.activate(entry);
     mode = 'previews';
     dock.activate(entry);
     mode = 'cycle';
     dock.activate(entry);
-    assert.deepEqual(events, ['raise:first', 'raise:second', 'focus:second', 'previews', 'focus:first']);
+    assert.deepEqual(events, ['overview', 'raise:first', 'raise:second', 'focus:second', 'previews', 'focus:first']);
     assert.equal(display.focus_window, first);
 });

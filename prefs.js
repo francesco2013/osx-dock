@@ -59,8 +59,8 @@ export default class FloatingDockPreferences extends ExtensionPreferences {
             animationValues.map(value => WINDOW_ANIMATIONS[value].label), animationValues,
             animationValues.map(value => WINDOW_ANIMATIONS[value].description));
         choice(behavior, 'Multiple-window click', 'Choose what happens when clicking an app with multiple open windows',
-            'multi-window-click', ['Show all windows', 'Window previews', 'Cycle windows'],
-            ['show-all', 'previews', 'cycle'], ['Restore and raise all app windows',
+            'multi-window-click', ['Window overview', 'Show all windows', 'Window previews', 'Cycle windows'],
+            ['overview', 'show-all', 'previews', 'cycle'], ['Display all app windows for selection', 'Restore and raise all app windows',
                 'Choose a window from the preview popup', 'Focus the next open window']);
         toggle(behavior, 'All monitors', 'Show a dock on every connected display', 'all-monitors');
     }
