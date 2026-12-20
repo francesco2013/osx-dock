@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-20
+
 ### Added
 - A **Window overview** multi-window click mode that presents every open window of the selected app in a non-overlapping layout over the desktop wallpaper. Select a preview to activate its window, including minimized windows or those on another workspace.
 
