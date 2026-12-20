@@ -9,10 +9,10 @@
   <img src="docs/media/badge-gtk4.svg" alt="GTK4 preferences">
 </p>
 
-![Floating Dock with a magnified icon, running indicators and translucent light glass](docs/media/hero-dock-light.png)
+![Floating Dock with Firefox, GNOME Files, a magnified Firefox icon and translucent light glass](docs/media/hero-dock-light.png)
 
 <p align="center">
-  <a href="docs/media/demo.mp4"><img src="docs/media/demo.gif" alt="Cursor gliding across the dock, magnifying apps, opening window previews and switching to dark glass" width="100%"></a>
+  <a href="docs/media/demo.mp4"><img src="docs/media/demo.gif" alt="Cursor gliding across the dock, opening GNOME Files window previews, restoring Opera and switching to dark glass" width="100%"></a>
 </p>
 
 <p align="center"><a href="docs/media/demo.mp4"><strong>Watch the full-resolution MP4 · 1600 × 900 · 60 fps</strong></a></p>
@@ -41,17 +41,33 @@
 
 ## Gallery
 
-The dock is shown with 14 pinned apps, running-window indicators and two minimized thumbnails over light and dark wallpapers. Screenshots are 1600 × 900 captures from GNOME Shell 50.
+The dock is shown with 14 pinned applications, including Firefox, Opera, GNOME Files, Sublime Text, GIMP and VLC. The 1600 × 900 captures show native application windows, real window previews and two minimized thumbnails under GNOME Shell 50.
 
 | Light glass and magnification | Dark glass |
 | :---: | :---: |
 | [![Light glass with app tooltip](docs/media/hero-dock-light.png)](docs/media/hero-dock-light.png) | [![Dark glass with running indicators](docs/media/dock-dark-glass.png)](docs/media/dock-dark-glass.png) |
-| The wallpaper shows through the light tint as icons expand around the pointer. | Dark tint, light running dots and a blue focused-app indicator. |
+| Firefox and Files above the translucent light dock, with Firefox magnified. | Opera and Files above the dark tint, with light running dots and a blue focused-app indicator. |
 
 | Window previews | Preferences |
 | :---: | :---: |
 | [![Multiple window previews](docs/media/dock-previews.png)](docs/media/dock-previews.png) | [![GTK4 libadwaita preferences](docs/media/preferences.png)](docs/media/preferences.png) |
-| Select a window from the preview menu on a running multi-window app. | Adjust appearance, visibility and window animation. |
+| Choose between two open GNOME Files windows from their live previews. | Adjust appearance, visibility and window animation. |
+
+### Dock interactions
+
+[![Launch bounce, three Files windows and the native Empty Trash workflow](docs/media/dock-actions.gif)](docs/media/dock-actions.mp4)
+
+[Watch the full-resolution interaction demo](docs/media/dock-actions.mp4)
+
+| Launch bounce | Per-window indicators |
+| :---: | :---: |
+| [![Text Editor icon rising during startup](docs/media/dock-launch-bounce.png)](docs/media/dock-launch-bounce.png) | [![Three blue running indicators beneath Files](docs/media/dock-indicators-detail.png)](docs/media/dock-window-indicators.png) |
+| Text Editor bounces while its window opens. | Opening a third Files window adds a third running dot. |
+
+| Trash context menu | Native confirmation |
+| :---: | :---: |
+| [![Trash context menu with Empty Trash available](docs/media/dock-trash-menu-detail.png)](docs/media/dock-trash-menu.png) | [![GNOME Files Empty Trash confirmation](docs/media/dock-trash-confirmation-detail.png)](docs/media/dock-trash-confirmation.png) |
+| Right-click Trash for Open Trash and Empty Trash. | Confirm to empty the Trash and [return to the empty icon](docs/media/dock-trash-empty.png). |
 
 ### Window animations
 
@@ -67,7 +83,9 @@ Each effect uses the live bounds of the dock icon or minimized thumbnail.
 | Spring Zoom | 300 ms | Damped zoom with a settling bounce |
 | System style | 250 ms | GNOME-style scale transition |
 
-See [animation details and clips](docs/animations.md).
+[![All seven minimize effects demonstrated with Firefox](docs/media/window-effects.gif)](docs/media/window-effects.mp4)
+
+The preview slows each minimize effect for easier comparison. [Watch all seven minimize and restore effects at normal speed](docs/media/window-effects.mp4), or see [animation details](docs/animations.md).
 
 ## Quick start
 
