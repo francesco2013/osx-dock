@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="150" height="28" viewBox="0 0 150 28" role="img" aria-labelledby="title">
-  <title id="title">GNOME Shell 50</title>
-  <rect width="150" height="28" rx="14" fill="#08111c"/>
-  <rect x="0.5" y="0.5" width="149" height="27" rx="13.5" fill="none" stroke="#4ea1f6" stroke-opacity="0.55"/>
-  <circle cx="16" cy="14" r="3" fill="#4ea1f6"/>
-  <text x="25" y="18.5" fill="#e8f6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="600" letter-spacing="0.1">GNOME Shell 50</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="28" viewBox="0 0 132 28" role="img" aria-label="GNOME Shell 50">
+  <title>GNOME Shell 50</title>
+  <rect width="132" height="28" rx="6" fill="#252c38"/>
+  <path d="M96 0H126Q132 0 132 6V22Q132 28 126 28H96Z" fill="#465b9b"/>
+  <g fill="#fff" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">
+    <text x="48.0" y="14">GNOME Shell</text>
+    <text x="114.0" y="14">50</text>
+  </g>
 </svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="97" height="28" viewBox="0 0 97 28" role="img" aria-label="GTK4 Prefs">
+  <title>GTK4 Prefs</title>
+  <rect width="97" height="28" rx="6" fill="#252c38"/>
+  <path d="M47 0H91Q97 0 97 6V22Q97 28 91 28H47Z" fill="#536a9c"/>
+  <g fill="#fff" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">
+    <text x="23.5" y="14">GTK4</text>
+    <text x="72.0" y="14">Prefs</text>
+  </g>
+</svg>

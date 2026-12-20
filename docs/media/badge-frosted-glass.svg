@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="114" height="28" viewBox="0 0 114 28" role="img" aria-label="Frosted Glass">
+  <title>Frosted Glass</title>
+  <rect width="114" height="28" rx="6" fill="#252c38"/>
+  <path d="M65 0H108Q114 0 114 6V22Q114 28 108 28H65Z" fill="#487997"/>
+  <g fill="#fff" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">
+    <text x="32.5" y="14">Frosted</text>
+    <text x="89.5" y="14">Glass</text>
+  </g>
+</svg>
