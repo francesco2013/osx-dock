@@ -682,19 +682,61 @@ export default class Driver extends Extension {
         check(global.display.focus_window !== originalFocus, 'scroll cycles application windows');
         await move(dock.monitor.x + 10, dock.monitor.y + 100);
 
+        const windows = ext.model.appWindows(app);
+        check(ext.settings.get_string('multi-window-click') === 'show-all', 'show-all is the default multi-window click mode');
+        const unrelatedApp = Shell.AppSystem.get_default().lookup_app(UNPINNED_APP);
+        unrelatedApp.activate();
+        let unrelated;
+        for (let i = 0; i < 30 && !unrelated; i++) {
+            await wait(100);
+            unrelated = ext.model.appWindows(unrelatedApp)[0];
+        }
+        check(!!unrelated, 'unrelated window opened for multi-window stacking test');
+        await wait(500);
+        Main.activateWindow(windows[0]);
+        await wait(100);
+        Main.activateWindow(windows[1]);
+        await wait(100);
+        Main.activateWindow(unrelated);
+        await wait(100);
+        windows[0].minimize();
+        windows[1].minimize();
+        await wait(650);
+        check(windows.every(window => window.minimized), 'both app windows are minimized before show-all');
+        await tap(entry);
+        await wait(100);
+        check(windows.every(window => ext.effects.active.get(window.get_compositor_private())?.operation === 'unminimize'),
+            'show-all starts both dock restore animations');
+        await wait(650);
+        check(windows.every(window => !window.minimized && window.get_compositor_private().mapped),
+            'show-all restores both windows');
+        const stacking = global.display.sort_windows_by_stacking([unrelated, ...windows]);
+        check(stacking[0] === unrelated && stacking.at(-1) === windows[1] && global.display.focus_window === windows[1],
+            'show-all raises both windows above an unrelated window with MRU focused on top');
+        check(!dock.menu.open, 'show-all does not open a preview popup');
+        unrelated.delete(global.get_current_time());
+        await wait(600);
+
+        ext.settings.set_string('multi-window-click', 'cycle');
+        await tap(entry);
+        await wait(300);
+        check(global.display.focus_window === windows[0] && !dock.menu.open,
+            'changing to cycle mode immediately advances the focused app window');
+
+        ext.settings.set_string('multi-window-click', 'previews');
         await tap(entry);
         await wait(300);
         check(dock.menu.open, 'multi-window preview menu opens from left click');
         await this.capture('04-window-previews', dock);
         await escape();
         check(!dock.menu.open, 'Escape dismisses preview menu');
+        ext.settings.reset('multi-window-click');
         await tap(entry, 3);
         await wait(300);
         check(dock.menu.open, 'application context menu opens from right click');
         await this.capture('05-context-menu', dock);
         await escape();
         check(!dock.menu.open, 'Escape dismisses context menu');
-        const windows = ext.model.appWindows(app);
         Main.activateWindow(windows[0]);
         await move(dock.monitor.x + 10, dock.monitor.y + 100);
         await wait(500);

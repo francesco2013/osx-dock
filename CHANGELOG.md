@@ -5,6 +5,15 @@ All notable changes to Floating Dock are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- A **Multiple-window click** preference (`multi-window-click`) with Show all windows, Window previews and Cycle windows modes. Changes apply immediately.
+- Unit and compositor smoke tests for the three multi-window click modes, including simultaneous restore animations and MRU stacking.
+
+### Changed
+- Clicking an app with multiple windows now restores and raises its windows on the current workspace by default, focusing the most recently used window. If none are on the current workspace, the app's windows are restored across workspaces and its most recently used window is activated.
+
 ## [1.1.1] - 2026-12-19
 
 ### Fixed
