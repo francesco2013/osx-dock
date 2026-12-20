@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {overviewLayout} from '../lib/overviewLayout.js';
+import {overviewLayout, previewBufferGeometry} from '../lib/overviewLayout.js';
 
 const wide = {x: 30, y: 70, width: 1540, height: 610};
 const landscape = {width: 1280, height: 800};
@@ -46,4 +46,17 @@ test('mixed windows occupy a nonoverlapping grid including their title captions'
 test('overview fits a crowded set of windows and handles an empty list', () => {
     verify(Array.from({length: 50}, () => landscape), wide);
     assert.deepEqual(overviewLayout([], wide), {columns: 0, items: []});
+});
+
+test('preview crops asymmetric client-side shadows to the visible window frame', () => {
+    const frame = {x: 100, y: 200, width: 1200, height: 800};
+    const buffer = {x: 76, y: 184, width: 1240, height: 840};
+    assert.deepEqual(previewBufferGeometry(frame, buffer, 600, 400),
+        {x: -12, y: -8, width: 620, height: 420});
+});
+
+test('windows without buffer margins fill the same preview outline', () => {
+    const frame = {x: -900, y: 64, width: 1200, height: 800};
+    assert.deepEqual(previewBufferGeometry(frame, frame, 600, 400),
+        {x: 0, y: 0, width: 600, height: 400});
 });

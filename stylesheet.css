@@ -69,14 +69,14 @@
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
 }
 .floating-dock-overview-card { padding: 0; border: 0; background-color: transparent; }
-.floating-dock-overview-preview {
-    border-radius: 8px;
-    border: 2px solid transparent;
+.floating-dock-overview-outline {
+    border-radius: 6px;
+    border: 3px solid transparent;
 }
 .floating-dock-overview-fallback { background-color: rgba(28, 38, 52, 0.88); }
-.floating-dock-overview-card:hover .floating-dock-overview-preview,
-.floating-dock-overview-card:focus .floating-dock-overview-preview {
-    border-color: #78c5ff;
+.floating-dock-overview-card:hover .floating-dock-overview-outline,
+.floating-dock-overview-card:focus .floating-dock-overview-outline {
+    border-color: #87ceff;
 }
 .floating-dock-overview-title {
     color: #f4f8ff;
