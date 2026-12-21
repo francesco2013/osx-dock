@@ -1,6 +1,6 @@
 <h1 align="center">Floating Dock</h1>
 
-<p align="center"><strong>A macOS-inspired floating glass dock for GNOME Shell 50 on Wayland.</strong></p>
+<p align="center"><strong>A macOS-inspired floating frosted-glass dock for GNOME Shell 50 on Wayland.</strong></p>
 
 <p align="center">
   <img src="docs/media/badge-gnome-shell.svg" alt="GNOME Shell 50">
@@ -9,18 +9,12 @@
   <img src="docs/media/badge-gtk4.svg" alt="GTK4 preferences">
 </p>
 
-![Floating Dock with Firefox, GNOME Files, a magnified Firefox icon and translucent light glass](docs/media/hero-dock-light.png)
-
-<p align="center">
-  <a href="docs/media/demo.mp4"><img src="docs/media/demo.gif" alt="Cursor gliding across the dock, opening GNOME Files window previews, restoring Opera and switching to dark glass" width="100%"></a>
-</p>
-
-<p align="center"><a href="docs/media/demo.mp4"><strong>Watch the full-resolution MP4 · 1600 × 900 · 60 fps</strong></a></p>
+![Floating Dock with real Firefox and Opera windows, magnified Firefox icon, running indicators, and frosted light glass](docs/media/hero-dock-light.png)
 
 <p align="center">
   <a href="#features">Features</a> ·
-  <a href="#gallery">Gallery</a> ·
-  <a href="#quick-start">Quick start</a> ·
+  <a href="#action-demos--gallery">Action Demos &amp; Gallery</a> ·
+  <a href="#quick-start">Quick Start</a> ·
   <a href="#using-the-dock">Controls</a> ·
   <a href="#preferences">Preferences</a> ·
   <a href="#architecture">Architecture</a>
@@ -30,82 +24,91 @@
 
 | Feature | What it does |
 | --- | --- |
-| **Frosted glass** | Live backdrop blur, translucent light and dark gradients, a fine border and a floating shadow. Follows the GNOME color scheme. |
-| **Fluid magnification** | A continuous cosine lens expands neighboring icons around the pointer. Frame-clock-driven, critically damped springs keep motion smooth at different refresh rates. |
-| **Native app icons** | Uses the active GNOME icon theme, favorites, running apps, Trash and Show Applications. Launching apps bounce until their windows map. |
-| **Windows at a glance** | One running indicator per window, a blue focused-app indicator, configurable multi-window clicks and separate thumbnails for minimized windows. |
-| **Seven window effects** | Dock-anchored open, minimize, restore and close animations with support for rapid reversals and reduced motion. |
-| **Flexible visibility** | Always show, dodge the active window or auto-hide with bottom-edge reveal. Fullscreen windows hide the dock on their monitor. |
-| **Wayland and HiDPI** | Primary-monitor or all-monitor placement, with live scale and monitor tracking. |
-| **Native preferences** | GTK4 and libadwaita controls backed by GSettings. No external runtime dependencies. |
+| **Frosted glass** | Live `Shell.BlurEffect` backdrop blur with translucent light and dark glass tints, fine edge highlights, and floating shadows that follow the GNOME color scheme. |
+| **Fluid magnification** | Continuous cosine-lens magnification driven by frame-clock-synchronized, critically damped springs for silky-smooth motion across refresh rates. |
+| **Multi-window overview** | Clicking a running app with multiple windows displays all of its windows together in an adaptive non-overlapping grid with GNOME Overview-style `1.04×` centered hover zoom and an in-place top-right circular `×` close button. |
+| **Native app icons & Trash** | Uses the active GNOME icon theme, favorites, running apps, per-window running indicators (with a blue focused-app indicator), minimized window thumbnails, native Trash menu, and Show Applications. |
+| **Seven window effects** | Dock-anchored open, minimize, restore, and close animations (**Genie**, **Scale**, **Suck**, **Liquid Ripple**, **Accordion Fold**, **Spring Zoom**, and **System style**) with rapid-reversal support and reduced-motion respect. |
+| **Flexible visibility** | Always show, dodge the active window, or auto-hide with bottom-edge reveal. Fullscreen windows automatically hide the dock on their monitor. |
+| **Wayland & HiDPI** | Primary-monitor or all-monitor placement with automatic logical-to-physical coordinate conversion across `100%`–`300%` and fractional scaling. |
+| **Native preferences** | Clean GTK4 and libadwaita preferences window backed by GSettings with zero external runtime dependencies. |
 
-## Gallery
+## Action Demos & Gallery
 
-The dock is shown with 14 pinned applications, including Firefox, Opera, GNOME Files, Sublime Text, GIMP and VLC. The 1600 × 900 captures show native application windows, real window previews and two minimized thumbnails under GNOME Shell 50.
+All screenshots and 60 fps videos below were captured in an isolated GNOME Shell 50 Wayland session at **1600 × 900** using real **Firefox** and **Opera** windows.
 
-### Application window overview
+### Dock magnification & frosted glass
 
-[![Two Firefox windows displayed side by side for selection](docs/media/app-window-overview.png)](docs/media/app-window-overview.png)
+<p align="center">
+  <a href="docs/media/dock-magnification.mp4"><img src="docs/media/dock-magnification.gif" alt="Smooth cosine-lens dock magnification across pinned apps in light and dark frosted glass" width="100%"></a>
+</p>
 
-The default window overview adapts its layout to the number and aspect ratios of open windows. Previews are aligned to each window's visible frame (client-side shadows are cropped), zoom smoothly on hover, and show a GNOME Overview-style top-right close button. Click a preview to activate that window, click its close button to close it in place, or dismiss the overview to return to the desktop.
+<p align="center"><a href="docs/media/dock-magnification.mp4"><strong>Watch full-resolution MP4 · 1600 × 900 · 60 fps</strong></a></p>
 
-| Three windows | Four windows |
+| Light glass & magnification | Dark glass & running indicators |
 | :---: | :---: |
-| [![Three Firefox windows across one row](docs/media/app-window-overview-three.png)](docs/media/app-window-overview-three.png) | [![Four Firefox windows arranged in a grid](docs/media/app-window-overview-four.png)](docs/media/app-window-overview-four.png) |
+| [![Light glass dock with magnified Firefox icon and tooltip](docs/media/hero-dock-light.png)](docs/media/hero-dock-light.png) | [![Dark glass dock with magnified Opera icon and focused indicator](docs/media/dock-dark-glass.png)](docs/media/dock-dark-glass.png) |
+| Frosted light glass with Firefox magnified, per-window dots, and a minimized window thumbnail. | Dark tint with high-contrast running dots and a blue focused-app indicator under Opera. |
 
-### Dock appearance
+### Multi-window overview (hover zoom & live close)
 
-| Light glass and magnification | Dark glass |
+<p align="center">
+  <a href="docs/media/window-overview.mp4"><img src="docs/media/window-overview.gif" alt="Multi-window overview showing four Firefox windows, 1.04x centered hover zoom, closing a window live via the top-right close button, and smooth re-layout" width="100%"></a>
+</p>
+
+<p align="center"><a href="docs/media/window-overview.mp4"><strong>Watch full-resolution MP4 · 1600 × 900 · 60 fps</strong></a></p>
+
+Clicking a dock icon with multiple open windows arranges all of that app's windows together over the wallpaper with client-side shadows cropped to each window's visible frame. Hovering a preview smoothly scales it to `1.04×` centered (with no border outline) and reveals a GNOME Overview-style circular dark `×` close button at the top-right corner. Clicking `×` closes the window in place and smoothly re-layouts the remaining windows.
+
+| Four Firefox windows (2 × 2 grid) | Three Opera windows (single row) |
 | :---: | :---: |
-| [![Light glass with app tooltip](docs/media/hero-dock-light.png)](docs/media/hero-dock-light.png) | [![Dark glass with running indicators](docs/media/dock-dark-glass.png)](docs/media/dock-dark-glass.png) |
-| Firefox and Files above the translucent light dock, with Firefox magnified. | Opera and Files above the dark tint, with light running dots and a blue focused-app indicator. |
+| [![Four real Firefox windows in adaptive grid with 1.04x hover zoom and close button](docs/media/app-window-overview.png)](docs/media/app-window-overview.png) | [![Three real Opera windows side by side with 1.04x hover zoom and close button](docs/media/app-window-overview-opera.png)](docs/media/app-window-overview-opera.png) |
+| Four Firefox windows with centered `1.04×` hover zoom and top-right `×` close button. | Three Opera windows displayed side by side with centered hover zoom and close button. |
 
-| Window previews | Preferences |
+### Emptying the Trash
+
+<p align="center">
+  <a href="docs/media/trash-empty.mp4"><img src="docs/media/trash-empty.gif" alt="Right-clicking the full Trash icon, opening the Trash menu, confirming Empty Trash, and returning to the empty Trash icon" width="100%"></a>
+</p>
+
+<p align="center"><a href="docs/media/trash-empty.mp4"><strong>Watch full-resolution MP4 · 1600 × 900 · 60 fps</strong></a></p>
+
+| Trash context menu | Empty Trash state |
 | :---: | :---: |
-| [![Multiple window previews](docs/media/dock-previews.png)](docs/media/dock-previews.png) | [![GTK4 libadwaita preferences](docs/media/preferences.png)](docs/media/preferences.png) |
-| Choose between two open GNOME Files windows using the optional **Window previews** click mode. | Adjust appearance, visibility and window animation. |
+| [![Right-click Trash context menu showing Open Trash and Empty Trash](docs/media/dock-trash-menu.png)](docs/media/dock-trash-menu.png) | [![Dock showing empty Trash icon after emptying Trash](docs/media/dock-trash-empty.png)](docs/media/dock-trash-empty.png) |
+| Right-click the Trash icon for **Open Trash** and **Empty Trash…**. | After confirming the native GNOME Files prompt, the icon updates cleanly to empty. |
 
-### Dock interactions
+### All seven window minimize & restore effects
 
-[![Launch bounce, three Files windows and the native Empty Trash workflow](docs/media/dock-actions.gif)](docs/media/dock-actions.mp4)
+Every effect anchors dynamically to the live stage bounds of the app's dock icon or minimized window thumbnail and adapts automatically to display resolution and fractional scaling.
 
-[Watch the full-resolution interaction demo](docs/media/dock-actions.mp4)
+<p align="center">
+  <a href="docs/media/window-effects.mp4"><img src="docs/media/window-effects.gif" alt="All seven Floating Dock minimize and restore effects demonstrated with real Firefox and Opera windows" width="100%"></a>
+</p>
 
-| Launch bounce | Per-window indicators |
-| :---: | :---: |
-| [![Text Editor icon rising during startup](docs/media/dock-launch-bounce.png)](docs/media/dock-launch-bounce.png) | [![Three blue running indicators beneath Files](docs/media/dock-indicators-detail.png)](docs/media/dock-window-indicators.png) |
-| Text Editor bounces while its window opens. | Opening a third Files window adds a third running dot. |
+<p align="center"><a href="docs/media/window-effects.mp4"><strong>Watch all 7 effects · 1600 × 900 · 60 fps MP4</strong></a> · <a href="docs/animations.md">Animation details</a></p>
 
-| Trash context menu | Native confirmation |
-| :---: | :---: |
-| [![Trash context menu with Empty Trash available](docs/media/dock-trash-menu-detail.png)](docs/media/dock-trash-menu.png) | [![GNOME Files Empty Trash confirmation](docs/media/dock-trash-confirmation-detail.png)](docs/media/dock-trash-confirmation.png) |
-| Right-click Trash for Open Trash and Empty Trash. | Confirm to empty the Trash and [return to the empty icon](docs/media/dock-trash-empty.png). |
+| Effect | Setting key | Duration | Motion |
+| --- | --- | ---: | --- |
+| **Genie** (default) | `genie` | 420 ms | Pinches into a curved funnel and glides into the dock |
+| **Scale** | `scale` | 260 ms | Smooth centered compression and expansion |
+| **Suck** | `suck` | 350 ms | Quick asymmetric pull toward the dock icon |
+| **Liquid Ripple** | `ripple` | 420 ms | Gentle flowing waves while contracting |
+| **Accordion Fold** | `fold` | 360 ms | Clean geometric pleats folding into the dock |
+| **Spring Zoom** | `spring-zoom` | 300 ms | Critically damped zoom with a subtle settling bounce |
+| **System style** | `system` | 250 ms | Crisp GNOME-style scale transition |
 
-### Window animations
+### Native GTK4 preferences
 
-Each effect uses the live bounds of the dock icon or minimized thumbnail.
+[![Floating Dock GTK4 and libadwaita preferences window](docs/media/preferences.png)](docs/media/preferences.png)
 
-| Effect | Duration | Motion |
-| --- | ---: | --- |
-| Genie | 420 ms | Curved funnel into the dock |
-| Scale | 260 ms | Centered compression and expansion |
-| Suck | 350 ms | Asymmetric pull toward the icon |
-| Liquid Ripple | 420 ms | Flowing waves during contraction |
-| Accordion Fold | 360 ms | Geometric folds |
-| Spring Zoom | 300 ms | Damped zoom with a settling bounce |
-| System style | 250 ms | GNOME-style scale transition |
-
-[![All seven minimize effects demonstrated with Firefox](docs/media/window-effects.gif)](docs/media/window-effects.mp4)
-
-The preview slows each minimize effect for easier comparison. [Watch all seven minimize and restore effects at normal speed](docs/media/window-effects.mp4), or see [animation details](docs/animations.md).
-
-## Quick start
+## Quick Start
 
 **Requirements**
 
 - GNOME Shell 50 on Wayland.
 - `glib-compile-schemas` (provided by `libglib2.0-bin` on Debian and Ubuntu).
-- A local checkout of this repository. No root privileges are needed.
+- A local checkout of this repository (no root privileges required).
 
 Run from the repository root:
 
@@ -113,9 +116,9 @@ Run from the repository root:
 ./install.sh --enable
 ```
 
-The installer copies the extension into your user extension directory, compiles its schema and enables it. If Ubuntu Dock is active, it is disabled and its state is saved for restoration during uninstall.
+The installer copies the extension into your user extensions directory, compiles its GSettings schema, and enables it. If Ubuntu Dock is active, it is disabled and its previous state is saved for restoration on uninstall.
 
-On the first install, GNOME may need a new session to discover the extension. If activation fails, sign out, sign back in and run the command again.
+On a first install, GNOME Shell may need a new session to discover the extension. If activation fails, sign out, sign back in, and run `./install.sh --enable` again.
 
 To install without enabling, or to update an existing installation:
 
@@ -123,64 +126,63 @@ To install without enabling, or to update an existing installation:
 ./install.sh
 ```
 
-After updating JavaScript, sign out and back in to reload GNOME Shell's module cache. Stylesheet changes can be reloaded by disabling and enabling the extension.
+After updating JavaScript files, sign out and back in to reload GNOME Shell's module cache. Stylesheet changes can be reloaded by disabling and re-enabling the extension.
 
-For other extension commands, read the UUID from the checkout:
+To open preferences from the command line:
 
 ```sh
 EXTENSION_UUID=$(python3 -c 'import json; print(json.load(open("metadata.json"))["uuid"])')
 gnome-extensions prefs "$EXTENSION_UUID"
 ```
 
-To remove Floating Dock:
+To remove Floating Dock and restore Ubuntu Dock (if previously disabled):
 
 ```sh
 ./uninstall.sh
 ```
 
-The uninstaller removes the extension and restores Ubuntu Dock if the installer disabled it. GSettings values are retained.
-
-## Using the dock
+## Using the Dock
 
 | Action | Control |
 | --- | --- |
-| Magnify and see the app name | Hover or glide across icons |
-| Launch, focus or minimize a single-window app | Left-click its icon |
+| Magnify and preview app names | Hover or glide across dock icons |
+| Launch, focus, or minimize a single-window app | Left-click its icon |
 | View and select any open window of an app | Left-click its icon (default for multiple windows) |
-| Cycle through open windows | Scroll over an app icon |
-| Open a new window | Middle-click the app, where supported |
-| Pin, unpin, quit or open a window | Right-click for the context menu |
-| Reorder favorites | Drag a pinned app sideways |
-| Unpin by dragging | Drag a favorite well above the dock and release |
-| Restore a minimized window | Click its thumbnail |
-| Open or empty Trash | Click Trash, or right-click for actions |
-| Show applications | Click the launcher or press `Super+A` |
+| Close a window from the multi-window overview | Hover the preview and click its top-right `×` button |
+| Cycle through an app's open windows | Scroll over its dock icon |
+| Open a new window | Middle-click the app (where supported) |
+| Pin, unpin, quit, or open a window | Right-click for the context menu |
+| Reorder pinned favorites | Drag a pinned icon horizontally |
+| Unpin a favorite | Drag a pinned icon well above the dock and release |
+| Restore a minimized window | Click its minimized thumbnail |
+| Open or empty Trash | Left-click to open, or right-click for **Empty Trash…** |
+| Show applications | Click the launcher icon or press `Super+A` |
 
-The **Multiple-window click** preference controls how an app icon responds when it has more than one open window:
+### Multiple-window click modes
 
-- **Window overview** (`overview`, default) displays all open windows of the app in a large, non-overlapping layout over the wallpaper, including minimized windows and windows on other workspaces. Hover a preview to zoom it and reveal its top-right close button, select a window to activate it, or press Escape or click the background to dismiss the overview. Arrow keys or Tab navigate the previews and Enter selects the focused window.
-- **Show all windows** (`show-all`) restores and raises the app's windows on the current workspace and focuses the most recently used one. If the app has no windows on the current workspace, its windows are restored across workspaces and the most recently used window is activated on its workspace.
-- **Window previews** (`previews`) opens the thumbnail popup shown in the dock walkthrough.
-- **Cycle windows** (`cycle`) advances focus through the app's open windows, like scrolling over its icon.
+The **Multiple-window click** preference controls what happens when you left-click an app icon with more than one open window:
 
-Changes take effect on the next click.
+- **Window overview** (`overview`, default) — Displays all open windows of the app (including minimized windows and windows on other workspaces) in an adaptive non-overlapping layout over the wallpaper. Hover a preview for `1.04×` centered zoom and its top-right `×` close button, click a preview to activate it, use Arrow keys / Tab + Enter for keyboard navigation, or press `Escape` / click the background to dismiss.
+- **Show all windows** (`show-all`) — Restores and raises the app's windows on the current workspace and focuses the most recently used one (or switches to the workspace where its windows live).
+- **Window previews** (`previews`) — Opens a compact thumbnail popup menu directly above the dock icon.
+- **Cycle windows** (`cycle`) — Cycles focus through the app's open windows.
 
 ## Preferences
 
-Open the preferences using GNOME Extensions or the command in Quick start.
+Open preferences through GNOME Extensions or `gnome-extensions prefs`:
 
 | Setting | Default | Range or choices |
 | --- | --- | --- |
-| Icon size | 56 px | 24–96 logical px |
-| Magnification | 1.65× | 1.00–2.50× |
-| Magnification radius | 150 px | 48–400 logical px |
-| Minimized window thumbnails | On | On / Off |
-| Visibility | Dodge active window | Always show / Dodge active window / Auto-hide |
-| Window animation | Genie | All seven effects |
-| Multiple-window click | Window overview | Window overview / Show all windows / Window previews / Cycle windows |
-| All monitors | Off | On / Off |
+| **Icon size** | `56 px` | `24–96` logical px |
+| **Magnification** | `1.65×` | `1.00–2.50×` |
+| **Magnification radius** | `150 px` | `48–400` logical px |
+| **Minimized window thumbnails** | On | On / Off |
+| **Visibility** | Dodge active window | Always show / Dodge active window / Auto-hide |
+| **Window animation** | Genie | Genie / Scale / Suck / Liquid Ripple / Accordion Fold / Spring Zoom / System style |
+| **Multiple-window click** | Window overview | Window overview / Show all windows / Window previews / Cycle windows |
+| **All monitors** | Off | On / Off |
 
-The settings are also available through GSettings:
+All settings can also be scripted via `gsettings`:
 
 ```sh
 SCHEMA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$EXTENSION_UUID/schemas"
@@ -193,7 +195,7 @@ gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock
 
 ### Glass customization
 
-The rendering uses `Shell.BlurEffect` with radius 32 and brightness 1.0, with a separate tint layer defined in [stylesheet.css](stylesheet.css).
+The dock surface uses `Shell.BlurEffect` (radius `32`, brightness `1.0`) paired with a separate tint layer in [stylesheet.css](stylesheet.css):
 
 | Layer | Light | Dark |
 | --- | --- | --- |
@@ -203,23 +205,21 @@ The rendering uses `Shell.BlurEffect` with radius 32 and brightness 1.0, with a 
 | Running dot | `#172b45` | `#f4f8ff` |
 | Focused dot | `#0875df` | `#78c5ff` |
 
-The glass, tint, border, shadow, tooltip and indicators can be customized in the stylesheet. Reinstall and reload the extension after changing it.
-
 ## Architecture
 
 | Component | Responsibility |
 | --- | --- |
-| [extension.js](extension.js) | Lifecycle, monitor rebuilds, overview dash and window geometry |
-| [lib/apps.js](lib/apps.js) | GNOME favorites, app and window tracking, launches and Trash |
-| [lib/dock.js](lib/dock.js) | Clutter/St actor layout, blur, pointer tracking, lens, bounce and indicators |
-| [lib/physics.js](lib/physics.js) | Cosine lens, analytical spring, geometry and deformation math |
-| [lib/windowEffects.js](lib/windowEffects.js) | Shell window transition callbacks and animation modes |
+| [extension.js](extension.js) | Lifecycle, monitor rebuilds, overview dash integration, and window geometry |
+| [lib/apps.js](lib/apps.js) | GNOME favorites, app and window tracking, launches, and Trash monitoring |
+| [lib/dock.js](lib/dock.js) | Clutter/St layout, backdrop blur, pointer tracking, magnification lens, launch bounce, and indicators |
+| [lib/physics.js](lib/physics.js) | Cosine lens, analytical spring solver, geometry, and mesh deformation math |
+| [lib/windowEffects.js](lib/windowEffects.js) | Shell window transition callbacks and all seven animation modes |
 | [lib/menu.js](lib/menu.js) | Context menus and native Clutter window previews |
-| [lib/windowOverview.js](lib/windowOverview.js) | Application window selection overview with live previews and monitor-aware grid layout |
-| [lib/intellihide.js](lib/intellihide.js) | Visibility, active-window overlap and Wayland edge reveal |
-| [prefs.js](prefs.js) and [schemas/](schemas/) | GTK4/libadwaita preferences and GSettings |
+| [lib/windowOverview.js](lib/windowOverview.js) | Multi-window selection overview with `1.04×` hover zoom, live close button, and adaptive layout |
+| [lib/intellihide.js](lib/intellihide.js) | Visibility modes, active-window overlap detection, and Wayland bottom-edge reveal |
+| [prefs.js](prefs.js) & [schemas/](schemas/) | GTK4/libadwaita preferences UI and GSettings schema |
 
-Icon textures are requested at peak magnification resolution, then scaled using actor transforms. The lens adjusts to fit the screen width, and window transitions track stage coordinates and resource scaling. GNOME's reduced-motion preference is respected.
+Icon textures are requested at peak magnification resolution and scaled via actor transforms. Window transitions track live stage coordinates and Mutter's offscreen `resource_scale`, and GNOME's reduced-motion preference is respected automatically.
 
 ### Testing
 
@@ -230,8 +230,8 @@ glib-compile-schemas --strict --dry-run schemas
 ./scripts/smoke-test.sh --fractional
 ```
 
-Node.js is needed only for unit tests. The smoke tests require GNOME Shell 50 and launch an isolated headless Wayland compositor.
+Node.js is only required for unit tests. The smoke tests launch an isolated headless GNOME Shell 50 Wayland compositor.
 
-Floating Dock targets GNOME Shell 50, with bottom-edge placement. Disable competing docks and window-minimize extensions before enabling it. Minimized thumbnails depend on Mutter retaining the surface texture, with an app icon fallback.
+Floating Dock targets GNOME Shell 50 with bottom-edge placement. Disable competing docks and window-minimize extensions before enabling it. Minimized thumbnails rely on Mutter retaining the window surface texture, with an automatic app-icon fallback.
 
 [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
