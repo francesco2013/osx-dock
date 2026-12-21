@@ -8,5 +8,5 @@
   ],
   "settings-schema": "org.gnome.shell.extensions.floating-dock",
   "version": 7,
-  "version-name": "1.4.0"
+  "version-name": "1.4.1"
 }

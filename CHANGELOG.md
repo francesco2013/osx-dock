@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-21
+
+### Changed
+- **Refreshed README**: rewritten documentation showcasing the current v1.4.0 feature set.
+
+### Added
+- **7 new `1600×900` screenshots**: light and dark frosted glass, Firefox and Opera window overviews, Trash menu and emptied Trash, and Preferences.
+- **4 new 60 fps action videos**: dock magnification, multi-window overview with v1.4.0 hover zoom and live close button, emptying the Trash, and all 7 minimize & restore effects.
+
 ## [1.4.0] - 2026-12-21
 
 ### Changed
