@@ -1,19 +1,19 @@
 .floating-dock-glass {
     border-radius: 20px;
-    background-color: rgba(224, 234, 245, 0.04);
+    background-color: rgba(224, 234, 245, 0.03);
 }
 .floating-dock-tint {
     border-radius: 20px;
     background-gradient-direction: vertical;
-    background-gradient-start: rgba(247, 250, 255, 0.24);
-    background-gradient-end: rgba(215, 228, 243, 0.14);
+    background-gradient-start: rgba(247, 250, 255, 0.16);
+    background-gradient-end: rgba(215, 228, 243, 0.09);
     border: 1px solid rgba(255, 255, 255, 0.42);
     box-shadow: 0 6px 18px rgba(13, 30, 48, 0.28);
 }
-.dark .floating-dock-glass { background-color: rgba(22, 30, 44, 0.05); }
+.dark .floating-dock-glass { background-color: rgba(22, 30, 44, 0.03); }
 .dark .floating-dock-tint {
-    background-gradient-start: rgba(37, 46, 60, 0.28);
-    background-gradient-end: rgba(26, 34, 47, 0.18);
+    background-gradient-start: rgba(37, 46, 60, 0.19);
+    background-gradient-end: rgba(26, 34, 47, 0.12);
     border-color: rgba(181, 205, 232, 0.22);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
 }

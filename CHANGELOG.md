@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-31
+
+### Changed
+- Dock background is now one seamless rounded panel: blur fills the whole pill, clipped to the rounded corners; slightly more transparent glass.
+
 ## [1.4.1] - 2026-12-21
 
 ### Changed
