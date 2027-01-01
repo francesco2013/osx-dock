@@ -28,6 +28,7 @@
 | **Fluid magnification** | Continuous cosine-lens magnification driven by frame-clock-synchronized, critically damped springs for silky-smooth motion across refresh rates. |
 | **Multi-window overview** | Clicking a running app with multiple windows displays all of its windows together in an adaptive non-overlapping grid with GNOME Overview-style `1.04×` centered hover zoom and an in-place top-right circular `×` close button. |
 | **Native app icons & Trash** | Uses the active GNOME icon theme, favorites, running apps, per-window running indicators (with a blue focused-app indicator), minimized window thumbnails, native Trash menu, and Show Applications. |
+| **Optional 3D animated icons** | When enabled, each app icon is generated on the fly from its local flat artwork as a shaded 3D sprite with idle and hover motion, then cached for reuse. |
 | **Seven window effects** | Dock-anchored open, minimize, restore, and close animations (**Genie**, **Scale**, **Suck**, **Liquid Ripple**, **Accordion Fold**, **Spring Zoom**, and **System style**) with rapid-reversal support and reduced-motion respect. |
 | **Flexible visibility** | Always show, dodge the active window, or auto-hide with bottom-edge reveal. Fullscreen windows automatically hide the dock on their monitor. |
 | **Wayland & HiDPI** | Primary-monitor or all-monitor placement with automatic logical-to-physical coordinate conversion across `100%`–`300%` and fractional scaling. |
@@ -181,6 +182,7 @@ Open preferences through GNOME Extensions or `gnome-extensions prefs`:
 | **Window animation** | Genie | Genie / Scale / Suck / Liquid Ripple / Accordion Fold / Spring Zoom / System style |
 | **Multiple-window click** | Window overview | Window overview / Show all windows / Window previews / Cycle windows |
 | **All monitors** | Off | On / Off |
+| **3D animated icons** | Off | On / Off |
 
 All settings can also be scripted via `gsettings`:
 
@@ -191,6 +193,7 @@ gsettings --schemadir "$SCHEMA_DIR" list-recursively org.gnome.shell.extensions.
 gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock icon-size 64
 gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock visibility 'always'
 gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock multi-window-click 'overview'
+gsettings --schemadir "$SCHEMA_DIR" set org.gnome.shell.extensions.floating-dock icon-3d true
 ```
 
 ### Glass customization
@@ -211,7 +214,8 @@ The dock surface uses `Shell.BlurEffect` (radius `32`, brightness `1.0`) paired 
 | --- | --- |
 | [extension.js](extension.js) | Lifecycle, monitor rebuilds, overview dash integration, and window geometry |
 | [lib/apps.js](lib/apps.js) | GNOME favorites, app and window tracking, launches, and Trash monitoring |
-| [lib/dock.js](lib/dock.js) | Clutter/St layout, backdrop blur, pointer tracking, magnification lens, launch bounce, and indicators |
+| [lib/dock.js](lib/dock.js) | Clutter/St layout, backdrop blur, pointer tracking, magnification lens, launch bounce, indicators, and optional 3D icon playback |
+| [lib/icon3d.js](lib/icon3d.js) & [lib/icon3dCache.js](lib/icon3dCache.js) | On-the-fly 3D icon rasterizer, yaw animation frames, and disk/memory cache |
 | [lib/physics.js](lib/physics.js) | Cosine lens, analytical spring solver, geometry, and mesh deformation math |
 | [lib/windowEffects.js](lib/windowEffects.js) | Shell window transition callbacks and all seven animation modes |
 | [lib/menu.js](lib/menu.js) | Context menus and native Clutter window previews |
@@ -219,7 +223,7 @@ The dock surface uses `Shell.BlurEffect` (radius `32`, brightness `1.0`) paired 
 | [lib/intellihide.js](lib/intellihide.js) | Visibility modes, active-window overlap detection, and Wayland bottom-edge reveal |
 | [prefs.js](prefs.js) & [schemas/](schemas/) | GTK4/libadwaita preferences UI and GSettings schema |
 
-Icon textures are requested at peak magnification resolution and scaled via actor transforms. Window transitions track live stage coordinates and Mutter's offscreen `resource_scale`, and GNOME's reduced-motion preference is respected automatically.
+Icon textures are requested at peak magnification resolution and scaled via actor transforms. When **3D animated icons** is on, the first appearance of an app looks up its current theme icon, rasterizes extruded animation frames without network access, writes a sprite sheet to `~/.cache/floating-dock/icon-3d/`, and plays those frames with a light idle bob and hover tilt. Later appearances reuse the cache. If generation fails, the original flat icon stays in place. Window transitions track live stage coordinates and Mutter's offscreen `resource_scale`, and GNOME's reduced-motion preference is respected automatically.
 
 ### Testing
 

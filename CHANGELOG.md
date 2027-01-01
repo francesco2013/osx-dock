@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Optional **3D animated icons** (`icon-3d`). When enabled in Preferences, Floating Dock generates a 3D extruded icon from each app's local flat icon the first time that app appears, caches the animation frames under the user cache directory, and reuses them on later launches. Flat icons remain the default and the fallback if generation fails.
+
 ## [1.4.2] - 2026-12-31
 
 ### Changed

@@ -32,5 +32,8 @@
     </key>
     <key name="all-monitors" type="b"><default>false</default><summary>Show on all monitors</summary></key>
     <key name="minimized-thumbnails" type="b"><default>true</default><summary>Show minimized windows separately</summary></key>
+    <key name="icon-3d" type="b"><default>false</default><summary>Use 3D animated app icons</summary>
+      <description>When enabled, Floating Dock generates a 3D animated icon from each application's flat icon the first time that app appears, caches the frames, and falls back to the flat icon if generation fails.</description>
+    </key>
   </schema>
 </schemalist>

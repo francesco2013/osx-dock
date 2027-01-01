@@ -63,5 +63,10 @@ export default class FloatingDockPreferences extends ExtensionPreferences {
             ['overview', 'show-all', 'previews', 'cycle'], ['Display all app windows for selection', 'Restore and raise all app windows',
                 'Choose a window from the preview popup', 'Focus the next open window']);
         toggle(behavior, 'All monitors', 'Show a dock on every connected display', 'all-monitors');
+        const icons = new Adw.PreferencesGroup({title: 'Icons'});
+        page.add(icons);
+        toggle(icons, '3D animated icons',
+            'Generate a 3D animated icon from each app\'s flat icon the first time it appears, then reuse the cached frames',
+            'icon-3d');
     }
 }

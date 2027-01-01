@@ -541,6 +541,25 @@ export default class Driver extends Extension {
         await wait(150);
         const entry = dock.entries.get(`app:${APP}`);
         check(!!entry?.rect, 'native application button has measured geometry');
+        check(!entry.icon3d, 'flat icons remain the default');
+        ext.settings.set_boolean('icon-3d', true);
+        let generated = false;
+        for (let i = 0; i < 40 && !generated; i++) {
+            await wait(150);
+            generated = !!dock.entries.get(`app:${APP}`)?.icon3d;
+        }
+        check(generated, 'enabling 3D icons generates a 3D sprite for a visible app');
+        const cachedKey = dock.entries.get(`app:${APP}`).icon3dKey;
+        ext.settings.set_boolean('icon-3d', false);
+        await wait(200);
+        check(!dock.entries.get(`app:${APP}`)?.icon3d, 'disabling 3D icons restores the flat icon');
+        ext.settings.set_boolean('icon-3d', true);
+        await wait(250);
+        check(dock.entries.get(`app:${APP}`)?.icon3d &&
+            dock.entries.get(`app:${APP}`)?.icon3dKey === cachedKey,
+            're-enabling 3D icons reuses the generated asset');
+        ext.settings.set_boolean('icon-3d', false);
+        await wait(150);
         const seat = Clutter.get_default_backend().get_default_seat();
         let rect = entry.rect;
         const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);

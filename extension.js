@@ -7,6 +7,7 @@ import {AppModel} from './lib/apps.js';
 import {Dock} from './lib/dock.js';
 import {Connections} from './lib/lifetime.js';
 import {WindowEffects} from './lib/windowEffects.js';
+import {Icon3DCache} from './lib/icon3dCache.js';
 
 export default class FloatingDockExtension extends Extension {
     enable() {
@@ -22,6 +23,7 @@ export default class FloatingDockExtension extends Extension {
                 for (const dock of this.docks)
                     dock.refresh();
             });
+            this.icon3d = new Icon3DCache();
             this.rebuild();
             this.connections.connect(Main.layoutManager, 'monitors-changed', () => this.rebuild());
             this.connections.connect(St.ThemeContext.get_for_stage(global.stage), 'notify::scale-factor', () => this.rebuild());
@@ -67,7 +69,7 @@ export default class FloatingDockExtension extends Extension {
         const monitors = this.settings.get_boolean('all-monitors') ? Main.layoutManager.monitors :
             [Main.layoutManager.primaryMonitor].filter(Boolean);
         for (const monitor of monitors)
-            this.docks.push(new Dock(monitor, this.settings, this.model, () => this.updateDashHeight()));
+            this.docks.push(new Dock(monitor, this.settings, this.model, () => this.updateDashHeight(), this.icon3d));
         this.updateDashHeight();
     }
 
@@ -126,6 +128,8 @@ export default class FloatingDockExtension extends Extension {
         this.docks = [];
         this.model?.destroy();
         this.model = null;
+        this.icon3d?.destroy();
+        this.icon3d = null;
         for (const [window, {geometry, id}] of this.iconGeometries ?? []) {
             window.disconnect(id);
             if (!shutdown)
